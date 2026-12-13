@@ -30,7 +30,7 @@ main.scroll{align-items:flex-start;overflow-y:auto}
 .grid{display:none;grid-template-columns:repeat(6,1fr);gap:14px;width:100%;max-width:1600px;padding-bottom:24px}
 @media(max-width:1200px){.grid{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}
-.g-card{background:var(--card);border-radius:12px;overflow:hidden;cursor:pointer;border:1px solid #262a33;transition:.15s;display:flex;flex-direction:column}
+.g-card{background:var(--card);border-radius:12px;overflow:hidden;cursor:pointer;border:1px solid #262a33;transition:.15s;display:flex;flex-direction:column;position:relative}
 .g-card:hover{transform:translateY(-3px);border-color:var(--acc)}
 .g-thumb{width:100%;aspect-ratio:16/9;background:#000;object-fit:cover;display:block;pointer-events:none}
 .g-meta{padding:10px;display:flex;gap:8px;align-items:flex-start}
@@ -97,189 +97,225 @@ body.mob .grid{grid-template-columns:repeat(2,1fr)!important;gap:10px}
 </head>
 <body>
 <div class="toast" id="toast"></div>
-<div class="overlay" id="nickModal"><div class="modal"><h2>Вход / Регистрация</h2><p style="color:var(--mut);font-size:13px;margin-bottom:12px">Введите уникальный никнейм и (по желанию) выберите аватарку.</p><input type="text" id="nickIn" placeholder="Ваш никнейм..." onkeydown="if(event.key==='Enter')login()"><label style="display:block;font-size:12px;color:var(--mut);margin-bottom:4px">Аватарка (необязательно):</label><input type="file" id="avaIn" accept="image/*"><div class="err" id="nickErr">Этот ник уже занят!</div><button class="primary" id="loginBtn" style="width:100%" onclick="login()">Войти</button></div></div>
-<div class="overlay hidden" id="upModal"><div class="modal"><h2>Добавить видео</h2><p style="color:var(--mut);font-size:12px;margin-bottom:12px">До 1:30 — в «Шортс». Больше 1:30 — в «Длинные видео».</p><input type="file" id="vFile" accept="video/*"><input type="text" id="vTitle" placeholder="Название видео"><textarea id="vDesc" rows="3" placeholder="Описание видео..."></textarea><div style="display:flex;gap:10px"><button class="primary" id="pubBtn" style="flex:1" onclick="upload()">Опубликовать</button><button onclick="toggleUp(false)">Отмена</button></div></div></div>
-<header><div class="logo" onclick="closeProfile()"><span id="hTitle">Шортс</span></div><div class="nav"><button id="devBtn" onclick="toggleDev()">💻 Сейчас устройство: ПК</button><button id="modeBtn" onclick="switchCat()">📺 Длинные видео</button><button class="primary" onclick="toggleUp(true)">+ Добавить видео</button><button onclick="openMyMenu()" id="uBadge">👤 Гость</button></div></header>
-<main id="main">
-<div class="empty" id="empty"><h3 id="eTitle">Загрузка видео из облака...</h3><p id="eSub" style="margin:8px 0 16px">Подождите секунду</p><button class="primary" onclick="toggleUp(true)">+ Добавить видео</button></div>
-<div class="grid" id="grid"></div>
-@автор0 подписчиков • 0 видеоАвтор на платформе Шортс
-Все видео📱 Шортс📺 Длинные видео← Назад в ленту
-html
+<header id="hdr"></header>
+<main id="main"></main>
 <script>
 const SB_URL='https://'+'tqzjyaeqwgwjtuqoqeiu'+'.supabase.co';
 const SB_KEY='sb_publishable_O1fbyRieN7m6ujVgv1uEBg_2HWf2t4G';
 const SDK_SRC='https://'+'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 
-document.getElementById('actBox').innerHTML=
-'<div><button class="act-btn" id="likeBtn" onclick="like()">❤️</button><div class="act-lbl" id="lCnt">0</div></div>'+
-'<div><button class="act-btn" onclick="drawer(true)">💬</button><div class="act-lbl" id="cCnt">0</div></div>'+
-'<div><button class="act-btn" onclick="share()">🔗</button><div class="act-lbl">Поделиться</div></div>'+
-'<button class="act-btn" id="prevBtn" onclick="step(-1)">⬆️</button>'+
-'<button class="act-btn" id="nextBtn" onclick="step(1)">⬇️</button>';
+(function initDOM(){
+  const nm=el('div','overlay');nm.id='nickModal';
+  const nbox=el('div','modal');
+  nbox.appendChild(el('h2','','Вход / Регистрация'));
+  const np=el('p','','Введите уникальный никнейм и выберите аватарку.');np.style.cssText='color:var(--mut);font-size:13px;margin-bottom:12px';
+  const ni=el('input');ni.id='nickIn';ni.placeholder='Ваш никнейм...';ni.onkeydown=function(e){if(e.key==='Enter')login()};
+  const al=el('label','','Аватарка (необязательно):');al.style.cssText='display:block;font-size:12px;color:var(--mut);margin-bottom:4px';
+  const ai=el('input');ai.type='file';ai.accept='image/*';ai.id='avaIn';
+  const ne=el('div','err','Этот ник уже занят!');ne.id='nickErr';
+  const lb=el('button','primary','Войти');lb.id='loginBtn';lb.style.width='100%';lb.onclick=login;
+  nbox.append(np,ni,al,ai,ne,lb);nm.appendChild(nbox);document.body.appendChild(nm);
 
-document.getElementById('drawer').innerHTML=
-'<div class="d-head"><strong>Комментарии</strong><button onclick="drawer(false)" style="padding:4px 10px">✕</button></div>'+
-'<div class="c-list" id="cList"></div>'+
-'<div class="c-form"><input type="text" id="cIn" placeholder="Написать комментарий..." onkeydown="if(event.key===\'Enter\')addC()">'+
-'<button class="primary" onclick="addC()">➤</button></div>';
-
+  const um=el('div','overlay hidden');um.id='upModal';
+  const ubox=el('div','modal');
+  ubox.appendChild(el('h2','','Добавить видео'));
+  const up=el('p','','До 1:30 — в Шортс. Больше 1:30 — в Длинные видео.');up.style.cssText='color:var(--mut);font-size:12px;margin-bottom:12px';
+  const vf=el('input');vf.type='file';vf.accept='video/*';vf.id='vFile';
+  const vt=el('input');vt.id='vTitle';vt.placeholder='Название видео';
+  const vd=el('textarea');vd.id='vDesc';vd.rows=3;vd.placeholder='Описание видео...';
+  const urow=el('div');urow.style.cssText='display:flex;gap:10px';
+const pb=el('button','primary','Опубликовать');pb.id='pubBtn';pb.style.flex='1';pb.onclick=upload;
+const cb=el('button','','Отмена');cb.onclick=function(){toggleUp(false)};
+urow.append(pb,cb);ubox.append(up,vf,vt,vd,urow);um.appendChild(ubox);document.body.appendChild(um);
+const hdr=document.getElementById('hdr');
+const lg=el('div','logo');lg.onclick=closeProfile;
+const hs=el('span','','Шортс');hs.id='hTitle';lg.appendChild(hs);
+const nv=el('div','nav');
+const bDev=el('button','','💻 Сейчас устройство: ПК');bDev.id='devBtn';bDev.onclick=toggleDev;
+const bMod=el('button','','📺 Длинные видео');bMod.id='modeBtn';bMod.onclick=switchCat;
+const bAdd=el('button','primary','+ Добавить видео');bAdd.onclick=function(){toggleUp(true)};
+const bUsr=el('button','','👤 Гость');bUsr.id='uBadge';bUsr.onclick=openMyMenu;
+nv.append(bDev,bMod,bAdd,bUsr);hdr.append(lg,nv);
+const mn=document.getElementById('main');
+const emp=el('div','empty');emp.id='empty';
+const et=el('h3','','Загрузка видео...');et.id='eTitle';
+const es=el('p','','Подождите секунду');es.id='eSub';es.style.cssText='margin:8px 0 16px';
+const eb=el('button','primary','+ Добавить видео');eb.onclick=function(){toggleUp(true)};
+emp.append(et,es,eb);
+const grd=el('div','grid');grd.id='grid';
+const pv=el('div','profile-view');pv.id='profView';
+const ph=el('div','prof-head');
+const pa=el('div','ava prof-ava');pa.id='pAva';
+const pi=el('div','prof-info');
+const pn=el('div','prof-name','@автор');pn.id='pName';
+const ps=el('div','prof-stats','0 подписчиков');ps.id='pStats';
+const pbio=el('div','prof-bio','');pbio.id='pBio';
+pi.append(pn,ps,pbio);
+const pact=el('div');pact.id='pActions';pact.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+ph.append(pa,pi,pact);
+const pt=el('div','prof-tabs');
+const t1=el('button','','Все видео');t1.id='tabAll';t1.onclick=function(){setProfTab('all')};
+const t2=el('button','','📱 Шортс');t2.id='tabShorts';t2.onclick=function(){setProfTab('shorts')};
+const t3=el('button','','📺 Длинные видео');t3.id='tabLong';t3.onclick=function(){setProfTab('long')};
+const t4=el('button','','← Назад');t4.style.marginLeft='auto';t4.onclick=closeProfile;
+pt.append(t1,t2,t3,t4);
+const pg=el('div','prof-grid');pg.id='profGrid';
+pv.append(ph,pt,pg);
+const bx=el('div','player-box');bx.id='box';
+const tb=el('div','top-bar');
+const bb=el('button','back-btn','← К списку');bb.id='backBtn';bb.onclick=toGrid;
+const vl=el('div','vol');vl.appendChild(el('span','','🔊'));
+const vi=el('input');vi.type='range';vi.id='volIn';vi.min=0;vi.max=1;vi.step=0.05;vi.value=1;vi.oninput=function(){vid.volume=this.value};
+vl.appendChild(vi);tb.append(bb,vl);
+const vEl=el('video');vEl.id='vid';vEl.loop=true;vEl.playsInline=true;vEl.onclick=function(){vEl.paused?vEl.play():vEl.pause()};
+const inf=el('div','info');
+const ar=el('div','auth-row');
+const aw=el('span','auth-link');aw.id='dAuthWrap';aw.onclick=function(){openProfile(currentAuthor())};
+const sbB=el('button','sub-btn','Подписаться');sbB.id='subBtn';sbB.onclick=function(){subAuthor(currentAuthor())};
+ar.append(aw,sbB);
+const vti=el('div','v-title');vti.id='dTitle';vti.onclick=toggleDesc;
+const vde=el('div','v-desc');vde.id='dDesc';
+inf.append(ar,vti,vde);
+const ab=el('div','actions');
+function mkAct(idB,ic,idL,tx,fn){const w=el('div'),b=el('button','act-btn',ic);if(idB)b.id=idB;b.onclick=fn;const l=el('div','act-lbl',tx);if(idL)l.id=idL;w.append(b,l);ab.appendChild(w)}
+mkAct('likeBtn','❤️','lCnt','0',like);
+mkAct('','💬','cCnt','0',function(){drawer(true)});
+mkAct('','🔗','','Поделиться',share);
+const bUp=el('button','act-btn','⬆️');bUp.id='prevBtn';bUp.onclick=function(){step(-1)};
+const bDn=el('button','act-btn','⬇️');bDn.id='nextBtn';bDn.onclick=function(){step(1)};
+ab.append(bUp,bDn);
+const dr=el('div','drawer');dr.id='drawer';
+const dh=el('div','d-head');
+const xb=el('button','','✕');xb.style.padding='4px 10px';xb.onclick=function(){drawer(false)};
+dh.append(el('strong','','Комментарии'),xb);
+const cl=el('div','c-list');cl.id='cList';
+const cf=el('div','c-form');
+const ci=el('input');ci.id='cIn';ci.placeholder='Написать комментарий...';ci.onkeydown=function(e){if(e.key==='Enter')addC()};
+const cb2=el('button','primary','➤');cb2.onclick=addC;
+cf.append(ci,cb2);dr.append(dh,cl,cf);
+bx.append(tb,vEl,inf,ab,dr);
+mn.append(emp,grd,pv,bx);
+})();
 let sb=null,user=localStorage.getItem('currentUser')||'',videos=new Array(),usersMap={},idx=0,cat='shorts',watchLong=false,profUser='',profTab='all',isMob=localStorage.getItem('isMob')==='1';
 const vid=document.getElementById('vid');
-
 function updDev(){document.body.classList.toggle('mob',isMob);document.getElementById('devBtn').textContent=isMob?'📱 Сейчас устройство: Телефон':'💻 Сейчас устройство: ПК'}
 function toggleDev(){isMob=!isMob;localStorage.setItem('isMob',isMob?'1':'0');updDev()}
 updDev();
-
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none'},2800)}
-
 function makeAva(nick,sc){
-  const u=usersMap[nick]||{},div=document.createElement('span');
-  div.className='ava '+(sc||'');
-  if(u.avatar){const im=document.createElement('img');im.src=u.avatar;div.appendChild(im)}
-  else{div.textContent=(nick||'?').charAt(0).toUpperCase()}
-  return div;
+const u=usersMap[nick]||{},d=el('span','ava '+(sc||''));
+if(u.avatar){const im=el('img');im.src=u.avatar;d.appendChild(im)}else{d.textContent=(nick||'?').charAt(0).toUpperCase()}
+return d;
 }
-
 function updateBadge(){
-  const b=document.getElementById('uBadge');b.innerHTML='';
-  if(user){b.appendChild(makeAva(user,''));b.appendChild(document.createTextNode(' '+user));document.getElementById('nickModal').classList.add('hidden')}
-  else{b.textContent='👤 Гость'}
+const b=document.getElementById('uBadge');b.innerHTML='';
+if(user){b.append(makeAva(user,''),document.createTextNode(' '+user));document.getElementById('nickModal').classList.add('hidden')}else{b.textContent='👤 Гость'}
 }
 updateBadge();
-
-const sdk=document.createElement('script');sdk.src=SDK_SRC;
-sdk.onload=function(){sb=window.supabase.createClient(SB_URL,SB_KEY);fetchAll()};
-document.head.appendChild(sdk);
-
+const sdk=el('script');sdk.src=SDK_SRC;sdk.onload=function(){sb=window.supabase.createClient(SB_URL,SB_KEY);fetchAll()};document.head.appendChild(sdk);
 async function fetchAll(){
-  if(!sb)return;
-  const uRes=await sb.from('users').select('*');
-  if(uRes.data){usersMap={};uRes.data.forEach(function(u){usersMap[u.nick]=u})}
-  updateBadge();
-  const vRes=await sb.from('videos').select('*').order('id',{ascending:true});
-  if(vRes.data){videos=vRes.data;const l=list();idx=l.length?l.length-1:0}
-  render();
+if(!sb)return;
+const uRes=await sb.from('users').select('');
+if(uRes.data){usersMap={};uRes.data.forEach(function(u){usersMap[u.nick]=u})}
+updateBadge();
+const vRes=await sb.from('videos').select('').order('id',{ascending:true});
+if(vRes.data){videos=vRes.data;const l=list();idx=l.length?l.length-1:0}
+render();
 }
-
 function list(){return videos.filter(function(v){return(v.category||'shorts')===cat})}
 function currentAuthor(){const l=list();return l.length?l.at(idx).author:''}
-
 async function uploadAvatarFile(file){
-  const path='ava_'+Date.now()+'_'+Math.random().toString(36).slice(2,6)+'.'+(file.name.split('.').pop()||'png');
-  const up=await sb.storage.from('videos').upload(path,file);
-  if(up.error)return'';
-  return sb.storage.from('videos').getPublicUrl(path).data.publicUrl;
+const path='ava_'+Date.now()+'_'+Math.random().toString(36).slice(2,6)+'.'+(file.name.split('.').pop()||'png');
+const up=await sb.storage.from('videos').upload(path,file);
+if(up.error)return'';
+return sb.storage.from('videos').getPublicUrl(path).data.publicUrl;
 }
-
 async function login(){
-  const n=document.getElementById('nickIn').value.trim(),err=document.getElementById('nickErr'),btn=document.getElementById('loginBtn'),af=document.getElementById('avaIn').files.item(0);
-  if(!n){err.textContent='Введите никнейм!';err.style.display='block';return}
-  if(!sb)return;
-  btn.disabled=true;btn.textContent='Проверка...';err.style.display='none';
-  const check=await sb.from('users').select('*').ilike('nick',n);
-  if(check.data&&check.data.length>0){err.textContent='Этот ник уже занят! Выберите другой.';err.style.display='block';btn.disabled=false;btn.textContent='Войти';return}
-  let avaUrl='';
-  if(af){btn.textContent='Загрузка аватарки...';avaUrl=await uploadAvatarFile(af)}
-  const nu={nick:n,avatar:avaUrl,subscribers:new Array(),bio:'Автор на платформе Шортс'};
-  await sb.from('users').insert(nu);
-  usersMap[n]=nu;user=n;localStorage.setItem('currentUser',user);
-  updateBadge();btn.disabled=false;btn.textContent='Войти';render();
+const n=document.getElementById('nickIn').value.trim(),err=document.getElementById('nickErr'),btn=document.getElementById('loginBtn'),af=document.getElementById('avaIn').files.item(0);
+if(!n){err.textContent='Введите никнейм!';err.style.display='block';return}
+if(!sb)return;
+btn.disabled=true;btn.textContent='Проверка...';err.style.display='none';
+const check=await sb.from('users').select('*').ilike('nick',n);
+if(check.data&&check.data.length>0){err.textContent='Этот ник уже занят!';err.style.display='block';btn.disabled=false;btn.textContent='Войти';return}
+let avaUrl='';if(af){btn.textContent='Загрузка аватарки...';avaUrl=await uploadAvatarFile(af)}
+const nu={nick:n,avatar:avaUrl,subscribers:new Array(),bio:'Автор на платформе Шортс'};
+await sb.from('users').insert(nu);usersMap[n]=nu;user=n;localStorage.setItem('currentUser',user);
+updateBadge();btn.disabled=false;btn.textContent='Войти';render();
 }
-
 function openMyMenu(){if(!user){document.getElementById('nickModal').classList.remove('hidden');return}openProfile(user)}
 function logout(){user='';localStorage.removeItem('currentUser');profUser='';document.getElementById('nickIn').value='';document.getElementById('avaIn').value='';document.getElementById('nickErr').style.display='none';document.getElementById('nickModal').classList.remove('hidden')}
 function toggleUp(s){document.getElementById('upModal').classList.toggle('hidden',!s)}
-
 function upload(){
-  const fIn=document.getElementById('vFile'),btn=document.getElementById('pubBtn');
-  if(!fIn.files.length)return alert('Выберите видеофайл!');
-  const f=fIn.files.item(0),tmp=document.createElement('video');
-  tmp.preload='metadata';tmp.src=URL.createObjectURL(f);
-  btn.disabled=true;btn.textContent='Загрузка...';
-  tmp.onloadedmetadata=async function(){
-    const c=tmp.duration<=90?'shorts':'long',fn=Date.now()+'_'+Math.random().toString(36).slice(2,7)+'.'+(f.name.split('.').pop()||'mp4');
-    const up=await sb.storage.from('videos').upload(fn,f);
-    if(up.error){alert(up.error.message);btn.disabled=false;btn.textContent='Опубликовать';return}
-    const pubUrl=sb.storage.from('videos').getPublicUrl(fn).data.publicUrl;
-    const nv={id:Date.now(),url:pubUrl,author:user,title:document.getElementById('vTitle').value.trim()||f.name,desc:document.getElementById('vDesc').value.trim()||'Описание отсутствует.',category:c,likes:0,liked_by:new Array(),comments:new Array()};
-    const ins=await sb.from('videos').insert(nv);
-    btn.disabled=false;btn.textContent='Опубликовать';
-    if(ins.error){alert(ins.error.message);return}
-    videos.push(nv);profUser='';cat=c;watchLong=false;updateHead();idx=list().length-1;
-    fIn.value='';document.getElementById('vTitle').value='';document.getElementById('vDesc').value='';
-    toggleUp(false);render();
-    toast(c==='shorts'?'📱 Загружено в Шортс!':'📺 Загружено в Длинные видео!');
-  };
+const fIn=document.getElementById('vFile'),btn=document.getElementById('pubBtn');
+if(!fIn.files.length)return alert('Выберите видеофайл!');
+const f=fIn.files.item(0),tmp=el('video');tmp.preload='metadata';tmp.src=URL.createObjectURL(f);
+btn.disabled=true;btn.textContent='Загрузка...';
+tmp.onloadedmetadata=async function(){
+const c=tmp.duration<=90?'shorts':'long',fn=Date.now()+'_'+Math.random().toString(36).slice(2,7)+'.'+(f.name.split('.').pop()||'mp4');
+const up=await sb.storage.from('videos').upload(fn,f);
+if(up.error){alert(up.error.message);btn.disabled=false;btn.textContent='Опубликовать';return}
+const pubUrl=sb.storage.from('videos').getPublicUrl(fn).data.publicUrl;
+const nv={id:Date.now(),url:pubUrl,author:user,title:document.getElementById('vTitle').value.trim()||f.name,desc:document.getElementById('vDesc').value.trim()||'Описание отсутствует.',category:c,likes:0,liked_by:new Array(),comments:new Array()};
+const ins=await sb.from('videos').insert(nv);btn.disabled=false;btn.textContent='Опубликовать';
+if(ins.error){alert(ins.error.message);return}
+videos.push(nv);profUser='';cat=c;watchLong=false;updateHead();idx=list().length-1;
+fIn.value='';document.getElementById('vTitle').value='';document.getElementById('vDesc').value='';toggleUp(false);render();
+toast(c==='shorts'?'📱 Загружено в Шортс!':'📺 Загружено в Длинные видео!');
+};
 }
-
 function updateHead(){document.getElementById('hTitle').textContent=cat==='shorts'?'Шортс':'Длинные видео';document.getElementById('modeBtn').textContent=cat==='shorts'?'📺 Длинные видео':'📱 Шортс'}
 function switchCat(){profUser='';cat=cat==='shorts'?'long':'shorts';watchLong=false;updateHead();const l=list();idx=l.length?l.length-1:0;drawer(false);render()}
 function toGrid(){watchLong=false;drawer(false);render()}
-
 function getSubCount(a){const u=usersMap[a];if(!u||!u.subscribers)return 0;return u.subscribers.filter(function(s){return s!==a}).length}
 function isSubscribedTo(a){const u=usersMap[a];if(!u||!u.subscribers||!user||user===a)return false;return u.subscribers.includes(user)}
-
 async function subAuthor(a){
-  if(!a||!user)return;
-  if(a===user){toast('Нельзя подписаться на себя!');return}
-  if(!usersMap[a])usersMap[a]={nick:a,avatar:'',subscribers:new Array(),bio:'Автор на платформе Шортс'};
-  const u=usersMap[a];if(!u.subscribers)u.subscribers=new Array();
-  u.subscribers=u.subscribers.filter(function(s){return s!==a});
-  const i=u.subscribers.indexOf(user);
-  if(i===-1)u.subscribers.push(user);else u.subscribers.splice(i,1);
-  render();
-  await sb.from('users').upsert({nick:a,avatar:u.avatar||'',subscribers:u.subscribers,bio:u.bio||''});
+if(!a||!user)return;if(a===user){toast('Нельзя подписаться на себя!');return}
+if(!usersMap[a])usersMap[a]={nick:a,avatar:'',subscribers:new Array(),bio:'Автор на платформе Шортс'};
+const u=usersMap[a];if(!u.subscribers)u.subscribers=new Array();
+u.subscribers=u.subscribers.filter(function(s){return s!==a});
+const i=u.subscribers.indexOf(user);if(i===-1)u.subscribers.push(user);else u.subscribers.splice(i,1);
+render();await sb.from('users').upsert({nick:a,avatar:u.avatar||'',subscribers:u.subscribers,bio:u.bio||''});
 }
-
 function openProfile(a){if(!a)return;profUser=a;profTab='all';drawer(false);render()}
 function closeProfile(){profUser='';render()}
 function setProfTab(t){profTab=t;render()}
-
 async function changeMyAvatar(){
-  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
-  inp.onchange=async function(){
-    const f=inp.files.item(0);if(!f)return;
-    toast('Обновление аватарки...');
-    const url=await uploadAvatarFile(f);if(!url)return alert('Ошибка загрузки');
-    if(!usersMap[user])usersMap[user]={nick:user,subscribers:new Array()};
-    usersMap[user].avatar=url;updateBadge();render();
-    await sb.from('users').upsert({nick:user,avatar:url,subscribers:usersMap[user].subscribers||new Array(),bio:usersMap[user].bio||''});
-    toast('Аватарка обновлена!');
-  };inp.click();
+const inp=el('input');inp.type='file';inp.accept='image/*';
+inp.onchange=async function(){
+const f=inp.files.item(0);if(!f)return;toast('Обновление аватарки...');
+const url=await uploadAvatarFile(f);if(!url)return alert('Ошибка загрузки');
+if(!usersMap[user])usersMap[user]={nick:user,subscribers:new Array()};
+usersMap[user].avatar=url;updateBadge();render();
+await sb.from('users').upsert({nick:user,avatar:url,subscribers:usersMap[user].subscribers||new Array(),bio:usersMap[user].bio||''});
+toast('Аватарка обновлена!');
+};inp.click();
 }
-
 async function editMyBio(){
-  const next=prompt('Описание канала:',(usersMap[user]&&usersMap[user].bio)||'');
-  if(next===null)return;
-  if(!usersMap[user])usersMap[user]={nick:user,subscribers:new Array()};
-  usersMap[user].bio=next.trim()||'Автор на платформе Шортс';render();
-  await sb.from('users').upsert({nick:user,avatar:usersMap[user].avatar||'',subscribers:usersMap[user].subscribers||new Array(),bio:usersMap[user].bio});
+const next=prompt('Описание канала:',(usersMap[user]&&usersMap[user].bio)||'');if(next===null)return;
+if(!usersMap[user])usersMap[user]={nick:user,subscribers:new Array()};
+usersMap[user].bio=next.trim()||'Автор на платформе Шортс';render();
+await sb.from('users').upsert({nick:user,avatar:usersMap[user].avatar||'',subscribers:usersMap[user].subscribers||new Array(),bio:usersMap[user].bio});
 }
-
 function render(){
-  const l=list(),empty=document.getElementById('empty'),box=document.getElementById('box'),grid=document.getElementById('grid'),main=document.getElementById('main'),prof=document.getElementById('profView');
-  vid.pause();grid.style.display='none';box.style.display='none';empty.style.display='none';prof.style.display='none';
-  main.classList.remove('scroll');
-
-  if(profUser){
-    vid.removeAttribute('src');main.classList.add('scroll');prof.style.display='flex';
-    const u=usersMap[profUser]||{nick:profUser,bio:'Автор на платформе Шортс'},pAva=document.getElementById('pAva');
-    pAva.innerHTML='';
-    if(u.avatar){const im=document.createElement('img');im.src=u.avatar;pAva.appendChild(im)}else{pAva.textContent=profUser.charAt(0).toUpperCase()}
-    const uv=videos.filter(function(v){return v.author===profUser});
-    document.getElementById('pName').textContent='@'+profUser;
-    document.getElementById('pStats').textContent=getSubCount(profUser)+' подписчиков • '+uv.length+' видео';
+const l=list(),empty=document.getElementById('empty'),box=document.getElementById('box'),grid=document.getElementById('grid'),main=document.getElementById('main'),prof=document.getElementById('profView');
+vid.pause();grid.style.display='none';box.style.display='none';empty.style.display='none';prof.style.display='none';main.classList.remove('scroll');
+if(profUser){
+vid.removeAttribute('src');main.classList.add('scroll');prof.style.display='flex';
+const u=usersMap[profUser]||{nick:profUser,bio:'Автор на платформе Шортс'},pAva=document.getElementById('pAva');pAva.innerHTML='';
+if(u.avatar){const im=el('img');im.src=u.avatar;pAva.appendChild(im)}else{pAva.textContent=profUser.charAt(0).toUpperCase()}
+const uv=videos.filter(function(v){return v.author===profUser});
+document.getElementById('pName').textContent='@'+profUser;
+document.getElementById('pStats').textContent=getSubCount(profUser)+' подписчиков • '+uv.length+' видео';
 document.getElementById('pBio').textContent=u.bio||'Автор на платформе Шортс';
 const pAct=document.getElementById('pActions');pAct.innerHTML='';
 if(profUser===user){
-const b1=document.createElement('button');b1.textContent='🖼 Сменить аватар';b1.onclick=changeMyAvatar;
-const b2=document.createElement('button');b2.textContent='✏️ Описание';b2.onclick=editMyBio;
-const b3=document.createElement('button');b3.textContent='🚪 Сменить ник';b3.onclick=logout;
-pAct.appendChild(b1);pAct.appendChild(b2);pAct.appendChild(b3);
+const b1=el('button','','🖼 Сменить аватар');b1.onclick=changeMyAvatar;
+const b2=el('button','','✏️ Описание');b2.onclick=editMyBio;
+const b3=el('button','','🚪 Сменить ник');b3.onclick=logout;
+pAct.append(b1,b2,b3);
 }else{
-const sbBtn=document.createElement('button'),isSub=isSubscribedTo(profUser);
-sbBtn.className=isSub?'sub-btn subbed':'primary';sbBtn.textContent=isSub?'Вы подписаны':'Подписаться';
+const isSub=isSubscribedTo(profUser),sbBtn=el('button',isSub?'sub-btn subbed':'primary',isSub?'Вы подписаны':'Подписаться');
 sbBtn.onclick=function(){subAuthor(profUser)};pAct.appendChild(sbBtn);
 }
 document.getElementById('tabAll').classList.toggle('active',profTab==='all');
@@ -289,13 +325,11 @@ const pGrid=document.getElementById('profGrid');pGrid.innerHTML='';
 const filt=uv.filter(function(v){return profTab==='all'||(v.category||'shorts')===profTab});
 if(!filt.length){pGrid.textContent='В этой вкладке пока нет видео';return}
 filt.forEach(function(v){
-const c=document.createElement('div');c.className='g-card';c.style.position='relative';
-const th=document.createElement('video');th.className='g-thumb';th.src=v.url+'#t=0.5';th.preload='metadata';th.muted=true;
-const bg=document.createElement('div');bg.className='badge-type';bg.textContent=(v.category||'shorts')==='shorts'?'Шортс':'Длинное';
-const meta=document.createElement('div');meta.className='g-meta';const inf=document.createElement('div');inf.style.flex='1';
-const gt=document.createElement('div');gt.className='g-title';gt.textContent=v.title;
-const ga=document.createElement('div');ga.className='g-auth';ga.textContent='❤️ '+v.likes+' • 💬 '+(v.comments||new Array()).length;
-inf.appendChild(gt);inf.appendChild(ga);meta.appendChild(inf);c.appendChild(th);c.appendChild(bg);c.appendChild(meta);
+const c=el('div','g-card'),th=el('video','g-thumb');th.src=v.url+'#t=0.5';th.preload='metadata';th.muted=true;
+const bg=el('div','badge-type',(v.category||'shorts')==='shorts'?'Шортс':'Длинное');
+const meta=el('div','g-meta'),inf=el('div');inf.style.flex='1';
+inf.append(el('div','g-title',v.title),el('div','g-auth','❤️ '+v.likes+' • 💬 '+(v.comments||new Array()).length));
+meta.appendChild(inf);c.append(th,bg,meta);
 c.onclick=function(){cat=v.category||'shorts';updateHead();profUser='';watchLong=true;const tl=list();idx=tl.findIndex(function(x){return x.id===v.id});if(idx<0)idx=0;render()};
 pGrid.appendChild(c);
 });
@@ -304,24 +338,17 @@ return;
 if(!l.length){
 vid.removeAttribute('src');empty.style.display='block';
 document.getElementById('eTitle').textContent=cat==='shorts'?'В разделе «Шортс» пока нет видео':'В разделе «Длинные видео» пока нет роликов';
-document.getElementById('eSub').textContent=cat==='shorts'?'Загрузите ролик короче 1:31':'Загрузите ролик длиннее 1:30';
-return;
+document.getElementById('eSub').textContent=cat==='shorts'?'Загрузите ролик короче 1:31':'Загрузите ролик длиннее 1:30';return;
 }
 if(cat==='long'&&!watchLong){
 vid.removeAttribute('src');main.classList.add('scroll');grid.style.display='grid';grid.innerHTML='';
 l.forEach(function(v,i){
-const card=document.createElement('div');card.className='g-card';
-const th=document.createElement('video');th.className='g-thumb';th.src=v.url+'#t=0.5';th.preload='metadata';th.muted=true;
-const meta=document.createElement('div');meta.className='g-meta';
-const avaEl=makeAva(v.author,'');avaEl.onclick=function(e){e.stopPropagation();openProfile(v.author)};
-const inf=document.createElement('div');inf.style.flex='1';
-const gt=document.createElement('div');gt.className='g-title';gt.textContent=v.title;
-const ga=document.createElement('div');ga.className='g-auth';ga.textContent='@'+v.author+' • ❤️ '+v.likes;
-ga.onclick=function(e){e.stopPropagation();openProfile(v.author)};
-inf.appendChild(gt);inf.appendChild(ga);meta.appendChild(avaEl);meta.appendChild(inf);
-card.appendChild(th);card.appendChild(meta);
-card.onclick=function(){idx=i;watchLong=true;render()};
-grid.appendChild(card);
+const card=el('div','g-card'),th=el('video','g-thumb');th.src=v.url+'#t=0.5';th.preload='metadata';th.muted=true;
+const meta=el('div','g-meta'),avaEl=makeAva(v.author,'');avaEl.onclick=function(e){e.stopPropagation();openProfile(v.author)};
+const inf=el('div');inf.style.flex='1';
+const ga=el('div','g-auth','@'+v.author+' • ❤️ '+v.likes);ga.onclick=function(e){e.stopPropagation();openProfile(v.author)};
+inf.append(el('div','g-title',v.title),ga);meta.append(avaEl,inf);card.append(th,meta);
+card.onclick=function(){idx=i;watchLong=true;render()};grid.appendChild(card);
 });
 return;
 }
@@ -329,22 +356,15 @@ box.style.display='block';
 document.getElementById('backBtn').style.display=cat==='long'?'inline-block':'none';
 document.getElementById('prevBtn').style.display=cat==='shorts'?'flex':'none';
 document.getElementById('nextBtn').style.display=cat==='shorts'?'flex':'none';
-if(idx>=l.length)idx=0;
-const v=l.at(idx);
-if(vid.src!==v.url)vid.src=v.url;
-vid.volume=document.getElementById('volIn').value;vid.play().catch(function(){});
+if(idx>=l.length)idx=0;const v=l.at(idx);
+if(vid.src!==v.url)vid.src=v.url;vid.volume=document.getElementById('volIn').value;vid.play().catch(function(){});
 const aw=document.getElementById('dAuthWrap');aw.innerHTML='';
-aw.appendChild(makeAva(v.author,''));
-aw.appendChild(document.createTextNode('@'+v.author+' ('+getSubCount(v.author)+')'));
+aw.append(makeAva(v.author,''),document.createTextNode('@'+v.author+' ('+getSubCount(v.author)+')'));
 const sbBtn=document.getElementById('subBtn');
-if(v.author===user){sbBtn.style.display='none'}
-else{sbBtn.style.display='inline-block';const isSub=isSubscribedTo(v.author);sbBtn.textContent=isSub?'Вы подписаны':'Подписаться';sbBtn.classList.toggle('subbed',isSub)}
-document.getElementById('dTitle').textContent=v.title+' ▾';
-document.getElementById('dDesc').textContent=v.desc;document.getElementById('dDesc').style.display='none';
+if(v.author===user){sbBtn.style.display='none'}else{sbBtn.style.display='inline-block';const isSub=isSubscribedTo(v.author);sbBtn.textContent=isSub?'Вы подписаны':'Подписаться';sbBtn.classList.toggle('subbed',isSub)}
+document.getElementById('dTitle').textContent=v.title+' ▾';document.getElementById('dDesc').textContent=v.desc;document.getElementById('dDesc').style.display='none';
 document.getElementById('likeBtn').classList.toggle('liked',(v.liked_by||new Array()).includes(user));
-document.getElementById('lCnt').textContent=v.likes;
-document.getElementById('cCnt').textContent=(v.comments||new Array()).length;
-renderC();
+document.getElementById('lCnt').textContent=v.likes;document.getElementById('cCnt').textContent=(v.comments||new Array()).length;renderC();
 }
 function toggleDesc(){const d=document.getElementById('dDesc');d.style.display=d.style.display==='block'?'none':'block'}
 async function like(){const l=list();if(!l.length)return;const v=l.at(idx);if(!v.liked_by)v.liked_by=new Array();const i=v.liked_by.indexOf(user);if(i===-1){v.liked_by.push(user);v.likes++}else{v.liked_by.splice(i,1);v.likes--}render();await sb.from('videos').update({likes:v.likes,liked_by:v.liked_by}).eq('id',v.id)}
@@ -354,14 +374,10 @@ async function addC(){const l=list(),inp=document.getElementById('cIn'),txt=inp.
 function renderC(){
 const cl=document.getElementById('cList'),l=list();cl.innerHTML='';if(!l.length)return;
 (l.at(idx).comments||new Array()).forEach(function(c){
-const d=document.createElement('div');d.className='c-item';
-const av=makeAva(c.author,'');av.style.cursor='pointer';av.onclick=function(){openProfile(c.author)};
-const bt=document.createElement('div'),sp=document.createElement('span');
-sp.className='c-auth';sp.textContent='<'+c.author+'>: ';sp.onclick=function(){openProfile(c.author)};
-bt.appendChild(sp);bt.appendChild(document.createTextNode(c.text));
-d.appendChild(av);d.appendChild(bt);cl.appendChild(d);
-});
-cl.scrollTop=cl.scrollHeight;
+const d=el('div','c-item'),av=makeAva(c.author,'');av.style.cursor='pointer';av.onclick=function(){openProfile(c.author)};
+const bt=el('div'),sp=el('span','c-auth','<'+c.author+'>: ');sp.onclick=function(){openProfile(c.author)};
+bt.append(sp,document.createTextNode(c.text));d.append(av,bt);cl.appendChild(d);
+});cl.scrollTop=cl.scrollHeight;
 }
 function step(dir){const l=list();if(l.length>1){idx=(idx+dir+l.length)%l.length;render()}}
 let ty=0,pb=document.getElementById('box'),wl=false;

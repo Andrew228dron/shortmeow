@@ -5,362 +5,132 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Шортс</title>
 <style>
-  :root { --bg:#0f1115; --card:#181b21; --acc:#00a8e8; --acc-h:#0086ba; --txt:#fff; --mut:#9aa0a6; --err:#ff4757; }
-  * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',Roboto,Arial,sans-serif; }
-  body { background:var(--bg); color:var(--txt); height:100vh; overflow:hidden; display:flex; flex-direction:column; }
-  header { height:60px; background:var(--card); border-bottom:1px solid #262a33; display:flex; align-items:center; justify-content:space-between; padding:0 20px; z-index:10; flex-shrink:0; }
-  .logo span { background:var(--acc); color:#fff; padding:4px 12px; border-radius:6px; font-size:18px; font-weight:800; }
-  .nav { display:flex; gap:10px; }
-  button { background:#262a33; color:var(--txt); border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:600; transition:.2s; }
-  button:hover { background:#323743; }
-  button.primary { background:var(--acc); color:#fff; }
-  button.primary:hover { background:var(--acc-h); }
-  button:disabled { opacity:.5; cursor:not-allowed; }
-  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.85); display:flex; align-items:center; justify-content:center; z-index:100; }
-  .modal { background:var(--card); padding:26px; border-radius:16px; width:90%; max-width:390px; border:1px solid #2c313c; }
-  .modal h2 { margin-bottom:12px; font-size:20px; }
-  .modal input, .modal textarea { width:100%; padding:11px; margin-bottom:11px; border-radius:8px; border:1px solid #323743; background:var(--bg); color:#fff; outline:none; }
-  .err { color:var(--err); font-size:13px; margin-bottom:10px; display:none; }
-  main { flex:1; display:flex; justify-content:center; align-items:center; position:relative; overflow:hidden; padding:16px; }
-  main.scroll { align-items:flex-start; overflow-y:auto; }
-  .empty { text-align:center; color:var(--mut); margin:auto; }
-  .grid { display:none; grid-template-columns:repeat(6,1fr); gap:14px; width:100%; max-width:1600px; padding-bottom:24px; }
-  @media (max-width:1200px) { .grid { grid-template-columns:repeat(4,1fr); } }
-  @media (max-width:800px) { .grid { grid-template-columns:repeat(2,1fr); } }
-  .g-card { background:var(--card); border-radius:12px; overflow:hidden; cursor:pointer; border:1px solid #262a33; transition:.15s; display:flex; flex-direction:column; }
-  .g-card:hover { transform:translateY(-3px); border-color:var(--acc); }
-  .g-thumb { width:100%; aspect-ratio:16/9; background:#000; object-fit:cover; display:block; pointer-events:none; }
-  .g-meta { padding:10px; }
-  .g-title { font-size:13px; font-weight:700; margin-bottom:4px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-  .g-auth { font-size:12px; color:var(--mut); }
-  .player-box { display:none; position:relative; background:#000; border-radius:16px; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.6); width:fit-content; height:fit-content; max-width:95vw; max-height:calc(100vh - 92px); }
-  video#vid { display:block; width:auto; height:auto; max-width:95vw; max-height:calc(100vh - 92px); cursor:pointer; }
-  .top-bar { position:absolute; top:14px; left:14px; display:flex; align-items:center; gap:8px; z-index:5; }
-  .vol { background:rgba(0,0,0,.65); padding:6px 12px; border-radius:20px; display:flex; align-items:center; gap:8px; }
-  .vol input { width:75px; accent-color:var(--acc); cursor:pointer; }
-  .back-btn { background:rgba(0,0,0,.75); padding:6px 12px; border-radius:20px; font-size:13px; display:none; }
-  .info { position:absolute; bottom:0; left:0; right:68px; padding:20px 14px 16px; background:linear-gradient(transparent,rgba(0,0,0,.92)); z-index:4; }
-  .auth-row { display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap; }
-  .auth-name { font-weight:700; font-size:14px; }
-  .sub-btn { padding:4px 10px; font-size:12px; border-radius:14px; background:var(--acc); }
-  .sub-btn.subbed { background:#323743; color:var(--mut); }
-  .v-title { font-size:14px; font-weight:600; cursor:pointer; display:inline-block; }
-  .v-title:hover { text-decoration:underline; }
-  .v-desc { font-size:13px; color:#d1d5db; margin-top:8px; background:rgba(24,27,33,.92); padding:8px 10px; border-radius:8px; display:none; }
-  .actions { position:absolute; right:10px; bottom:16px; display:flex; flex-direction:column; gap:10px; align-items:center; z-index:5; }
-  .act-btn { display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.6); border-radius:50%; width:42px; height:42px; font-size:17px; padding:0; }
-  .act-btn.liked { color:var(--err); }
-  .act-lbl { font-size:11px; margin-top:2px; font-weight:600; text-shadow:0 1px 3px #000; text-align:center; }
-  .toast { position:fixed; top:75px; left:50%; transform:translateX(-50%); background:var(--acc); color:#fff; padding:10px 18px; border-radius:20px; font-size:13px; font-weight:600; z-index:200; display:none; }
-  .drawer { position:absolute; inset:0; background:var(--card); z-index:10; display:none; flex-direction:column; padding:14px; min-width:280px; }
-  .d-head { display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid #2c313c; }
-  .c-list { flex:1; overflow-y:auto; padding:10px 0; display:flex; flex-direction:column; gap:8px; }
-  .c-item { background:var(--bg); padding:9px 12px; border-radius:8px; font-size:14px; word-break:break-word; }
-  .c-auth { font-weight:700; color:var(--acc); }
-  .c-form { display:flex; gap:8px; padding-top:10px; border-top:1px solid #2c313c; }
-  .c-form input { flex:1; padding:9px; border-radius:8px; border:1px solid #323743; background:var(--bg); color:#fff; }
-  .hidden { display:none !important; }
+:root{--bg:#0f1115;--card:#181b21;--acc:#00a8e8;--acc-h:#0086ba;--txt:#fff;--mut:#9aa0a6;--err:#ff4757}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,Arial,sans-serif}
+body{background:var(--bg);color:var(--txt);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+header{height:60px;background:var(--card);border-bottom:1px solid #262a33;display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:10;flex-shrink:0}
+.logo span{background:var(--acc);color:#fff;padding:4px 12px;border-radius:6px;font-size:18px;font-weight:800}
+.nav{display:flex;gap:8px;align-items:center}
+button{background:#262a33;color:var(--txt);border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600;transition:.2s;font-size:13px}
+button:hover{background:#323743}
+button.primary{background:var(--acc);color:#fff}
+button.primary:hover{background:var(--acc-h)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:var(--card);padding:26px;border-radius:16px;width:90%;max-width:390px;border:1px solid #2c313c}
+.modal h2{margin-bottom:12px;font-size:20px}
+.modal input,.modal textarea{width:100%;padding:11px;margin-bottom:11px;border-radius:8px;border:1px solid #323743;background:var(--bg);color:#fff;outline:none}
+.err{color:var(--err);font-size:13px;margin-bottom:10px;display:none}
+main{flex:1;display:flex;justify-content:center;align-items:center;position:relative;overflow:hidden;padding:16px}
+main.scroll{align-items:flex-start;overflow-y:auto}
+.empty{text-align:center;color:var(--mut);margin:auto}
+.grid{display:none;grid-template-columns:repeat(6,1fr);gap:14px;width:100%;max-width:1600px;padding-bottom:24px}
+@media(max-width:1200px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}
+.g-card{background:var(--card);border-radius:12px;overflow:hidden;cursor:pointer;border:1px solid #262a33;transition:.15s;display:flex;flex-direction:column}
+.g-card:hover{transform:translateY(-3px);border-color:var(--acc)}
+.g-thumb{width:100%;aspect-ratio:16/9;background:#000;object-fit:cover;display:block;pointer-events:none}
+.g-meta{padding:10px}
+.g-title{font-size:13px;font-weight:700;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.g-auth{font-size:12px;color:var(--mut)}
+.player-box{display:none;position:relative;background:#000;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.6);width:fit-content;height:fit-content;max-width:95vw;max-height:calc(100vh - 92px)}
+video#vid{display:block;width:auto;height:auto;max-width:95vw;max-height:calc(100vh - 92px);cursor:pointer}
+.top-bar{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:8px;z-index:5}
+.vol{background:rgba(0,0,0,.65);padding:6px 12px;border-radius:20px;display:flex;align-items:center;gap:8px}
+.vol input{width:75px;accent-color:var(--acc);cursor:pointer}
+.back-btn{background:rgba(0,0,0,.75);padding:6px 12px;border-radius:20px;font-size:13px;display:none}
+.info{position:absolute;bottom:0;left:0;right:68px;padding:20px 14px 16px;background:linear-gradient(transparent,rgba(0,0,0,.92));z-index:4}
+.auth-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.auth-name{font-weight:700;font-size:14px}
+.sub-btn{padding:4px 10px;font-size:12px;border-radius:14px;background:var(--acc)}
+.sub-btn.subbed{background:#323743;color:var(--mut)}
+.v-title{font-size:14px;font-weight:600;cursor:pointer;display:inline-block}
+.v-title:hover{text-decoration:underline}
+.v-desc{font-size:13px;color:#d1d5db;margin-top:8px;background:rgba(24,27,33,.92);padding:8px 10px;border-radius:8px;display:none}
+.actions{position:absolute;right:10px;bottom:16px;display:flex;flex-direction:column;gap:10px;align-items:center;z-index:5}
+.act-btn{display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);border-radius:50%;width:42px;height:42px;font-size:17px;padding:0}
+.act-btn.liked{color:var(--err)}
+.act-lbl{font-size:11px;margin-top:2px;font-weight:600;text-shadow:0 1px 3px #000;text-align:center}
+.toast{position:fixed;top:75px;left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:600;z-index:200;display:none}
+.drawer{position:absolute;inset:0;background:var(--card);z-index:10;display:none;flex-direction:column;padding:14px;min-width:280px}
+.d-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #2c313c}
+.c-list{flex:1;overflow-y:auto;padding:10px 0;display:flex;flex-direction:column;gap:8px}
+.c-item{background:var(--bg);padding:9px 12px;border-radius:8px;font-size:14px;word-break:break-word}
+.c-auth{font-weight:700;color:var(--acc)}
+.c-form{display:flex;gap:8px;padding-top:10px;border-top:1px solid #2c313c}
+.c-form input{flex:1;padding:9px;border-radius:8px;border:1px solid #323743;background:var(--bg);color:#fff}
+.hidden{display:none!important}
+body.mob header{padding:8px;height:auto;flex-wrap:wrap;gap:6px}
+body.mob .nav{width:100%;justify-content:space-between;gap:4px;flex-wrap:wrap}
+body.mob .nav button{padding:8px 6px;font-size:11px;flex:1;text-align:center}
+body.mob main{padding:0}
+body.mob main.scroll{padding:10px}
+body.mob .player-box{width:100vw!important;height:calc(100vh - 96px)!important;max-width:100vw!important;max-height:calc(100vh - 96px)!important;border-radius:0}
+body.mob video#vid{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain}
+body.mob .actions{right:12px;bottom:26px;gap:14px}
+body.mob .act-btn{width:54px;height:54px;font-size:24px;background:rgba(0,0,0,.75)}
+body.mob .act-lbl{font-size:13px}
+body.mob .info{right:80px;bottom:24px}
+body.mob .auth-name{font-size:16px}
+body.mob .sub-btn{padding:7px 14px;font-size:13px}
+body.mob .v-title{font-size:16px}
+body.mob .drawer{top:26%;border-radius:20px 20px 0 0;border-top:2px solid var(--acc);padding:16px}
+body.mob .c-item{font-size:16px;padding:12px}
+body.mob .c-form input{padding:13px;font-size:16px}
+body.mob .c-form button{padding:0 20px;font-size:18px}
+body.mob .grid{grid-template-columns:repeat(2,1fr)!important;gap:10px}
 </style>
 </head>
 <body>
-  <div class="toast" id="toast"></div>
-  <div class="overlay" id="nickModal">
-    <div class="modal">
-      <h2>Добро пожаловать!</h2>
-      <p style="color:var(--mut);font-size:14px;margin-bottom:14px">Введите уникальный никнейм. Без ботов — только реальные авторы.</p>
-      <input type="text" id="nickIn" placeholder="Ваш никнейм..." onkeydown="if(event.key==='Enter') login()">
-      <div class="err" id="nickErr">Этот ник уже занят! Пожалуйста, выберите другой.</div>
-      <button class="primary" id="loginBtn" style="width:100%" onclick="login()">Войти</button>
-    </div>
-  </div>
-  <div class="overlay hidden" id="upModal">
-    <div class="modal">
-      <h2>Добавить видео</h2>
-      <p style="color:var(--mut);font-size:12px;margin-bottom:12px">До 1:30 — в «Шортс». Больше 1:30 — в «Длинные видео» (до 50 МБ).</p>
-      <input type="file" id="vFile" accept="video/*">
-      <input type="text" id="vTitle" placeholder="Название видео">
-      <textarea id="vDesc" rows="3" placeholder="Описание видео..."></textarea>
-      <div style="display:flex;gap:10px">
-        <button class="primary" id="pubBtn" style="flex:1" onclick="upload()">Опубликовать</button>
-        <button onclick="toggleUp(false)">Отмена</button>
-      </div>
-    </div>
-  </div>
-  <header>
-    <div class="logo"><span id="hTitle">Шортс</span></div>
-    <div class="nav">
-      <button id="modeBtn" onclick="switchCat()">📺 Длинные видео</button>
-      <button class="primary" onclick="toggleUp(true)">+ Добавить видео</button>
-      <button onclick="logout()" id="uBadge">👤 Гость</button>
-    </div>
-  </header>
-  <main id="main">
-    <div class="empty" id="empty">
-      <h3 id="eTitle">Загрузка видео из облака...</h3>
-      <p id="eSub" style="margin:8px 0 16px">Подождите секунду</p>
-      <button class="primary" onclick="toggleUp(true)">+ Добавить видео</button>
-    </div>
-    <div class="grid" id="grid"></div>
-    <div class="player-box" id="box">
-      <div class="top-bar">
-        <button class="back-btn" id="backBtn" onclick="toGrid()">← К списку</button>
-        <div class="vol"><span>🔊</span><input type="range" id="volIn" min="0" max="1" step="0.05" value="1" oninput="vid.volume=this.value"></div>
-      </div>
-      <video id="vid" loop playsinline onclick="vid.paused?vid.play():vid.pause()"></video>
-      <div class="info">
-        <div class="auth-row"><span class="auth-name" id="dAuth"></span><button class="sub-btn" id="subBtn" onclick="sub()"></button></div>
-        <div class="v-title" id="dTitle" onclick="toggleDesc()"></div>
-        <div class="v-desc" id="dDesc"></div>
-      </div>
-      <div class="actions">
-        <div><button class="act-btn" id="likeBtn" onclick="like()">❤️</button><div class="act-lbl" id="lCnt">0</div></div>
-        <div><button class="act-btn" onclick="drawer(true)">💬</button><div class="act-lbl" id="cCnt">0</div></div>
-        <div><button class="act-btn" onclick="share()">🔗</button><div class="act-lbl">Поделиться</div></div>
-        <button class="act-btn" id="prevBtn" onclick="step(-1)">⬆️</button>
-        <button class="act-btn" id="nextBtn" onclick="step(1)">⬇️</button>
-      </div>
-      <div class="drawer" id="drawer">
-        <div class="d-head"><strong>Комментарии</strong><button onclick="drawer(false)" style="padding:4px 10px">✕</button></div>
-        <div class="c-list" id="cList"></div>
-        <div class="c-form">
-          <input type="text" id="cIn" placeholder="Написать комментарий..." onkeydown="if(event.key==='Enter') addC()">
-          <button class="primary" onclick="addC()">➤</button>
-        </div>
-      </div>
-    </div>
-  </main>
-
+<div class="toast" id="toast"></div>
+<div class="overlay" id="nickModal"><div class="modal"><h2>Добро пожаловать!</h2><p style="color:var(--mut);font-size:14px;margin-bottom:14px">Введите уникальный никнейм. Без ботов — только реальные авторы.</p><input type="text" id="nickIn" placeholder="Ваш никнейм..." onkeydown="if(event.key==='Enter')login()"><div class="err" id="nickErr">Этот ник уже занят!</div><button class="primary" id="loginBtn" style="width:100%" onclick="login()">Войти</button></div></div>
+<div class="overlay hidden" id="upModal"><div class="modal"><h2>Добавить видео</h2><p style="color:var(--mut);font-size:12px;margin-bottom:12px">До 1:30 — в «Шортс». Больше 1:30 — в «Длинные видео» (до 50 МБ).</p><input type="file" id="vFile" accept="video/*"><input type="text" id="vTitle" placeholder="Название видео"><textarea id="vDesc" rows="3" placeholder="Описание видео..."></textarea><div style="display:flex;gap:10px"><button class="primary" id="pubBtn" style="flex:1" onclick="upload()">Опубликовать</button><button onclick="toggleUp(false)">Отмена</button></div></div></div>
+<header><div class="logo"><span id="hTitle">Шортс</span></div><div class="nav"><button id="devBtn" onclick="toggleDev()">💻 Сейчас устройство: ПК</button><button id="modeBtn" onclick="switchCat()">📺 Длинные видео</button><button class="primary" onclick="toggleUp(true)">+ Добавить видео</button><button onclick="logout()" id="uBadge">👤 Гость</button></div></header>
+<main id="main">
+<div class="empty" id="empty"><h3 id="eTitle">Загрузка видео из облака...</h3><p id="eSub" style="margin:8px 0 16px">Подождите секунду</p><button class="primary" onclick="toggleUp(true)">+ Добавить видео</button></div>
+<div class="grid" id="grid"></div>
+<div class="player-box" id="box">
+<div class="top-bar"><button class="back-btn" id="backBtn" onclick="toGrid()">← К списку</button><div class="vol"><span>🔊</span><input type="range" id="volIn" min="0" max="1" step="0.05" value="1" oninput="vid.volume=this.value"></div></div>
+<video id="vid" loop playsinline onclick="vid.paused?vid.play():vid.pause()"></video>
+<div class="info"><div class="auth-row"><span class="auth-name" id="dAuth"></span><button class="sub-btn" id="subBtn" onclick="sub()"></button></div><div class="v-title" id="dTitle" onclick="toggleDesc()"></div><div class="v-desc" id="dDesc"></div></div>
+<div class="actions"><div><button class="act-btn" id="likeBtn" onclick="like()">❤️</button><div class="act-lbl" id="lCnt">0</div></div><div><button class="act-btn" onclick="drawer(true)">💬</button><div class="act-lbl" id="cCnt">0</div></div><div><button class="act-btn" onclick="share()">🔗</button><div class="act-lbl">Поделиться</div></div><button class="act-btn" id="prevBtn" onclick="step(-1)">⬆️</button><button class="act-btn" id="nextBtn" onclick="step(1)">⬇️</button></div>
+<div class="drawer" id="drawer"><div class="d-head"><strong>Комментарии</strong><button onclick="drawer(false)" style="padding:4px 10px">✕</button></div><div class="c-list" id="cList"></div><div class="c-form"><input type="text" id="cIn" placeholder="Написать комментарий..." onkeydown="if(event.key==='Enter')addC()"><button class="primary" onclick="addC()">➤</button></div></div>
+</div>
+</main>
 <script>
-const SB_URL = 'https://' + 'tqzjyaeqwgwjtuqoqeiu' + '.supabase.co';
-const SB_KEY = 'sb_publishable_O1fbyRieN7m6ujVgv1uEBg_2HWf2t4G';
-const SDK_SRC = 'https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-
-let sb = null;
-let user = localStorage.getItem('currentUser') || '';
-let subs = JSON.parse(localStorage.getItem('subscriptions')) || {};
-let videos = new Array(), idx = 0, cat = 'shorts', watchLong = false;
-const vid = document.getElementById('vid');
-
-function toast(m) {
-const t = document.getElementById('toast');
-t.textContent = m; t.style.display = 'block';
-setTimeout(function(){ t.style.display = 'none'; }, 2800);
-}
-if (user) {
-document.getElementById('uBadge').textContent = '👤 ' + user;
-document.getElementById('nickModal').classList.add('hidden');
-}
-// Загружаем скрипт Supabase динамически, чтобы ссылка не обрезалась
-const sdkTag = document.createElement('script');
-sdkTag.src = SDK_SRC;
-sdkTag.onload = function() {
-sb = window.supabase.createClient(SB_URL, SB_KEY);
-fetchVideos();
-};
-sdkTag.onerror = function() {
-alert('Не удалось загрузить библиотеку Supabase. Проверьте интернет!');
-};
-document.head.appendChild(sdkTag);
-async function fetchVideos() {
-if (!sb) return;
-const res = await sb.from('videos').select('*').order('id', { ascending: true });
-if (res.error) {
-document.getElementById('eTitle').textContent = 'Ошибка базы данных: ' + res.error.message;
-document.getElementById('eSub').textContent = 'Убедитесь, что вы выполнили SQL-запрос в Supabase';
-return;
-}
-if (res.data) {
-videos = res.data;
-const l = list();
-idx = l.length ? l.length - 1 : 0;
-}
-render();
-}
-function list() { return videos.filter(function(v){ return (v.category || 'shorts') === cat; }); }
-async function login() {
-const n = document.getElementById('nickIn').value.trim(), err = document.getElementById('nickErr'), btn = document.getElementById('loginBtn');
-if (!n) { err.textContent = 'Введите никнейм!'; err.style.display = 'block'; return; }
-if (!sb) { alert('Подождите секунду, подключаемся к серверу...'); return; }
-btn.disabled = true; btn.textContent = 'Проверка...';
-err.style.display = 'none';
-try {
-const check = await sb.from('users').select('nick').ilike('nick', n);
-if (check.error) {
-err.textContent = 'Ошибка базы: ' + check.error.message;
-err.style.display = 'block';
-btn.disabled = false; btn.textContent = 'Войти';
-return;
-}
-if (check.data && check.data.length > 0) {
-err.textContent = 'Этот ник уже занят! Пожалуйста, выберите другой.';
-err.style.display = 'block';
-btn.disabled = false; btn.textContent = 'Войти';
-return;
-}
-const ins = await sb.from('users').insert({ nick: n });
-if (ins.error) {
-err.textContent = 'Не удалось сохранить ник: ' + ins.error.message;
-err.style.display = 'block';
-btn.disabled = false; btn.textContent = 'Войти';
-return;
-}
-user = n; localStorage.setItem('currentUser', user);
-document.getElementById('uBadge').textContent = '👤 ' + user;
-document.getElementById('nickModal').classList.add('hidden');
-render();
-} catch (e) {
-err.textContent = 'Ошибка сети: ' + e.message;
-err.style.display = 'block';
-}
-btn.disabled = false; btn.textContent = 'Войти';
-}
-function logout() {
-user = ''; localStorage.removeItem('currentUser');
-document.getElementById('nickIn').value = '';
-document.getElementById('nickErr').style.display = 'none';
-document.getElementById('nickModal').classList.remove('hidden');
-}
-function toggleUp(s) { document.getElementById('upModal').classList.toggle('hidden', !s); }
-function upload() {
-const fIn = document.getElementById('vFile'), btn = document.getElementById('pubBtn');
-if (!fIn.files.length) return alert('Выберите видеофайл!');
-if (!sb) return alert('Нет подключения к Supabase!');
-const f = fIn.files.item(0), tmpUrl = URL.createObjectURL(f), tmp = document.createElement('video');
-tmp.preload = 'metadata'; tmp.src = tmpUrl;
-btn.disabled = true; btn.textContent = 'Загрузка в облако...';
-tmp.onloadedmetadata = async function() {
-const c = tmp.duration <= 90 ? 'shorts' : 'long';
-const ext = f.name.split('.').pop() || 'mp4';
-const fileName = Date.now() + '_' + Math.random().toString(36).slice(2, 7) + '.' + ext;
-const up = await sb.storage.from('videos').upload(fileName, f);
-if (up.error) {
-alert('Ошибка загрузки файла: ' + up.error.message);
-btn.disabled = false; btn.textContent = 'Опубликовать';
-return;
-}
-const pubUrl = sb.storage.from('videos').getPublicUrl(fileName).data.publicUrl;
-const newVid = {
-id: Date.now(), url: pubUrl, author: user,
-title: document.getElementById('vTitle').value.trim() || f.name,
-desc: document.getElementById('vDesc').value.trim() || 'Описание отсутствует.',
-category: c, likes: 0, liked_by: new Array(), comments: new Array()
-};
-const ins = await sb.from('videos').insert(newVid);
-btn.disabled = false; btn.textContent = 'Опубликовать';
-if (ins.error) {
-alert('Ошибка сохранения в базу: ' + ins.error.message);
-return;
-}
-videos.push(newVid);
-cat = c; watchLong = false; updateHead();
-idx = list().length - 1;
-fIn.value = ''; document.getElementById('vTitle').value = ''; document.getElementById('vDesc').value = '';
-toggleUp(false); render();
-toast(c === 'shorts' ? '📱 Загружено в Шортс (видно всем!)' : '📺 Загружено в Длинные видео (видно всем!)');
-};
-}
-function updateHead() {
-document.getElementById('hTitle').textContent = cat === 'shorts' ? 'Шортс' : 'Длинные видео';
-document.getElementById('modeBtn').textContent = cat === 'shorts' ? '📺 Длинные видео' : '📱 Шортс';
-}
-function switchCat() {
-cat = cat === 'shorts' ? 'long' : 'shorts'; watchLong = false; updateHead();
-const l = list(); idx = l.length ? l.length - 1 : 0; drawer(false); render();
-}
-function toGrid() { watchLong = false; drawer(false); render(); }
-function render() {
-const l = list(), empty = document.getElementById('empty'), box = document.getElementById('box'),
-grid = document.getElementById('grid'), main = document.getElementById('main');
-vid.pause(); grid.style.display = 'none'; box.style.display = 'none'; empty.style.display = 'none';
-main.classList.remove('scroll');
-if (!l.length) {
-vid.removeAttribute('src'); empty.style.display = 'block';
-document.getElementById('eTitle').textContent = cat === 'shorts' ? 'В разделе «Шортс» пока нет видео' : 'В разделе «Длинные видео» пока нет роликов';
-document.getElementById('eSub').textContent = cat === 'shorts' ? 'Загрузите ролик длительностью меньше 1:31' : 'Загрузите ролик длительностью больше 1:30';
-return;
-}
-if (cat === 'long' && !watchLong) {
-vid.removeAttribute('src'); main.classList.add('scroll'); grid.style.display = 'grid'; grid.innerHTML = '';
-l.forEach(function(v, i) {
-const card = document.createElement('div'); card.className = 'g-card';
-card.innerHTML = '' +
-'' + v.title + '' +
-'@' + v.author + ' • ❤️ ' + v.likes + ' • 💬 ' + (v.comments || new Array()).length + '';
-card.onclick = function() { idx = i; watchLong = true; render(); };
-grid.appendChild(card);
-});
-return;
-}
-box.style.display = 'block';
-document.getElementById('backBtn').style.display = cat === 'long' ? 'inline-block' : 'none';
-document.getElementById('prevBtn').style.display = cat === 'shorts' ? 'flex' : 'none';
-document.getElementById('nextBtn').style.display = cat === 'shorts' ? 'flex' : 'none';
-if (idx >= l.length) idx = 0;
-const v = l.at(idx);
-if (vid.src !== v.url) vid.src = v.url;
-vid.volume = document.getElementById('volIn').value;
-vid.play().catch(function(){});
-document.getElementById('dAuth').textContent = '@' + v.author;
-document.getElementById('dTitle').textContent = v.title + ' ▾';
-document.getElementById('dDesc').textContent = v.desc;
-document.getElementById('dDesc').style.display = 'none';
-const likedArr = v.liked_by || new Array();
-document.getElementById('likeBtn').classList.toggle('liked', likedArr.includes(user));
-document.getElementById('lCnt').textContent = v.likes;
-const isSub = subs[user] && subs[user][v.author], sbBtn = document.getElementById('subBtn');
-sbBtn.textContent = isSub ? 'Вы подписаны' : 'Подписаться'; sbBtn.classList.toggle('subbed', !!isSub);
-document.getElementById('cCnt').textContent = (v.comments || new Array()).length;
-renderC();
-}
-function toggleDesc() {
-const d = document.getElementById('dDesc');
-d.style.display = d.style.display === 'block' ? 'none' : 'block';
-}
-async function like() {
-const l = list(); if (!l.length) return;
-const v = l.at(idx); if (!v.liked_by) v.liked_by = new Array();
-const i = v.liked_by.indexOf(user);
-if (i === -1) { v.liked_by.push(user); v.likes++; } else { v.liked_by.splice(i, 1); v.likes--; }
-render();
-await sb.from('videos').update({ likes: v.likes, liked_by: v.liked_by }).eq('id', v.id);
-}
-function sub() {
-const l = list(); if (!l.length) return;
-const a = l.at(idx).author;
-if (!subs[user]) subs[user] = {};
-subs[user][a] = !subs[user][a];
-localStorage.setItem('subscriptions', JSON.stringify(subs));
-render();
-}
-function share() {
-const l = list(); if (!l.length) return;
-navigator.clipboard.writeText(window.location.href.split('#').at(0) + '#video-' + l.at(idx).id).catch(function(){});
-toast('🔗 Ссылка на видео скопирована!');
-}
-function drawer(s) { document.getElementById('drawer').style.display = s ? 'flex' : 'none'; }
-async function addC() {
-const l = list(), inp = document.getElementById('cIn'), txt = inp.value.trim();
-if (!l.length || !txt) return;
-const v = l.at(idx); if (!v.comments) v.comments = new Array();
-v.comments.push({ author: user, text: txt });
-inp.value = '';
-document.getElementById('cCnt').textContent = v.comments.length; renderC();
-await sb.from('videos').update({ comments: v.comments }).eq('id', v.id);
-}
-function renderC() {
-const cl = document.getElementById('cList'), l = list(); cl.innerHTML = '';
-if (!l.length) return;
-(l.at(idx).comments || new Array()).forEach(function(c) {
-const d = document.createElement('div'); d.className = 'c-item';
-d.innerHTML = '<' + c.author + '>: ' + c.text;
-cl.appendChild(d);
-});
-cl.scrollTop = cl.scrollHeight;
-}
-function step(dir) {
-const l = list();
-if (l.length > 1) { idx = (idx + dir + l.length) % l.length; render(); }
-}
+const SB_URL='https://'+'tqzjyaeqwgwjtuqoqeiu'+'.supabase.co';
+const SB_KEY='sb_publishable_O1fbyRieN7m6ujVgv1uEBg_2HWf2t4G';
+const SDK_SRC='https://'+'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+let sb=null,user=localStorage.getItem('currentUser')||'',subs=JSON.parse(localStorage.getItem('subscriptions'))||{},videos=new Array(),idx=0,cat='shorts',watchLong=false,isMob=localStorage.getItem('isMob')==='1';
+const vid=document.getElementById('vid');
+function updDev(){document.body.classList.toggle('mob',isMob);document.getElementById('devBtn').textContent=isMob?'📱 Сейчас устройство: Телефон':'💻 Сейчас устройство: ПК'}
+function toggleDev(){isMob=!isMob;localStorage.setItem('isMob',isMob?'1':'0');updDev()}
+updDev();
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none'},2800)}
+if(user){document.getElementById('uBadge').textContent='👤 '+user;document.getElementById('nickModal').classList.add('hidden')}
+const sdk=document.createElement('script');sdk.src=SDK_SRC;sdk.onload=function(){sb=window.supabase.createClient(SB_URL,SB_KEY);fetchVideos()};document.head.appendChild(sdk);
+async function fetchVideos(){if(!sb)return;const res=await sb.from('videos').select('*').order('id',{ascending:true});if(res.data){videos=res.data;const l=list();idx=l.length?l.length-1:0}render()}
+function list(){return videos.filter(function(v){return(v.category||'shorts')===cat})}
+async function login(){const n=document.getElementById('nickIn').value.trim(),err=document.getElementById('nickErr'),btn=document.getElementById('loginBtn');if(!n){err.textContent='Введите никнейм!';err.style.display='block';return}if(!sb)return;btn.disabled=true;btn.textContent='Проверка...';err.style.display='none';const check=await sb.from('users').select('nick').ilike('nick',n);if(check.data&&check.data.length>0){err.textContent='Этот ник уже занят!';err.style.display='block';btn.disabled=false;btn.textContent='Войти';return}await sb.from('users').insert({nick:n});user=n;localStorage.setItem('currentUser',user);document.getElementById('uBadge').textContent='👤 '+user;document.getElementById('nickModal').classList.add('hidden');btn.disabled=false;btn.textContent='Войти';render()}
+function logout(){user='';localStorage.removeItem('currentUser');document.getElementById('nickIn').value='';document.getElementById('nickErr').style.display='none';document.getElementById('nickModal').classList.remove('hidden')}
+function toggleUp(s){document.getElementById('upModal').classList.toggle('hidden',!s)}
+function upload(){const fIn=document.getElementById('vFile'),btn=document.getElementById('pubBtn');if(!fIn.files.length)return alert('Выберите видеофайл!');const f=fIn.files.item(0),tmp=document.createElement('video');tmp.preload='metadata';tmp.src=URL.createObjectURL(f);btn.disabled=true;btn.textContent='Загрузка...';tmp.onloadedmetadata=async function(){const c=tmp.duration<=90?'shorts':'long',fileName=Date.now()+'_'+Math.random().toString(36).slice(2,7)+'.'+(f.name.split('.').pop()||'mp4'),up=await sb.storage.from('videos').upload(fileName,f);if(up.error){alert(up.error.message);btn.disabled=false;btn.textContent='Опубликовать';return}const pubUrl=sb.storage.from('videos').getPublicUrl(fileName).data.publicUrl,newVid={id:Date.now(),url:pubUrl,author:user,title:document.getElementById('vTitle').value.trim()||f.name,desc:document.getElementById('vDesc').value.trim()||'Описание отсутствует.',category:c,likes:0,liked_by:new Array(),comments:new Array()},ins=await sb.from('videos').insert(newVid);btn.disabled=false;btn.textContent='Опубликовать';if(ins.error){alert(ins.error.message);return}videos.push(newVid);cat=c;watchLong=false;updateHead();idx=list().length-1;fIn.value='';document.getElementById('vTitle').value='';document.getElementById('vDesc').value='';toggleUp(false);render();toast(c==='shorts'?'📱 Загружено в Шортс!':'📺 Загружено в Длинные видео!')}}
+function updateHead(){document.getElementById('hTitle').textContent=cat==='shorts'?'Шортс':'Длинные видео';document.getElementById('modeBtn').textContent=cat==='shorts'?'📺 Длинные видео':'📱 Шортс'}
+function switchCat(){cat=cat==='shorts'?'long':'shorts';watchLong=false;updateHead();const l=list();idx=l.length?l.length-1:0;drawer(false);render()}
+function toGrid(){watchLong=false;drawer(false);render()}
+function render(){const l=list(),empty=document.getElementById('empty'),box=document.getElementById('box'),grid=document.getElementById('grid'),main=document.getElementById('main');vid.pause();grid.style.display='none';box.style.display='none';empty.style.display='none';main.classList.remove('scroll');if(!l.length){vid.removeAttribute('src');empty.style.display='block';document.getElementById('eTitle').textContent=cat==='shorts'?'В разделе «Шортс» пока нет видео':'В разделе «Длинные видео» пока нет роликов';document.getElementById('eSub').textContent=cat==='shorts'?'Загрузите ролик короче 1:31':'Загрузите ролик длиннее 1:30';return}if(cat==='long'&&!watchLong){vid.removeAttribute('src');main.classList.add('scroll');grid.style.display='grid';grid.innerHTML='';l.forEach(function(v,i){const card=document.createElement('div');card.className='g-card';const th=document.createElement('video');th.className='g-thumb';th.src=v.url+'#t=0.5';th.preload='metadata';th.muted=true;const meta=document.createElement('div');meta.className='g-meta';const gt=document.createElement('div');gt.className='g-title';gt.textContent=v.title;const ga=document.createElement('div');ga.className='g-auth';ga.textContent='@'+v.author+' • ❤️ '+v.likes+' • 💬 '+(v.comments||new Array()).length;meta.appendChild(gt);meta.appendChild(ga);card.appendChild(th);card.appendChild(meta);card.onclick=function(){idx=i;watchLong=true;render()};grid.appendChild(card)});return}box.style.display='block';document.getElementById('backBtn').style.display=cat==='long'?'inline-block':'none';document.getElementById('prevBtn').style.display=cat==='shorts'?'flex':'none';document.getElementById('nextBtn').style.display=cat==='shorts'?'flex':'none';if(idx>=l.length)idx=0;const v=l.at(idx);if(vid.src!==v.url)vid.src=v.url;vid.volume=document.getElementById('volIn').value;vid.play().catch(function(){});document.getElementById('dAuth').textContent='@'+v.author;document.getElementById('dTitle').textContent=v.title+' ▾';document.getElementById('dDesc').textContent=v.desc;document.getElementById('dDesc').style.display='none';document.getElementById('likeBtn').classList.toggle('liked',(v.liked_by||new Array()).includes(user));document.getElementById('lCnt').textContent=v.likes;const isSub=subs[user]&&subs[user][v.author],sbBtn=document.getElementById('subBtn');sbBtn.textContent=isSub?'Вы подписаны':'Подписаться';sbBtn.classList.toggle('subbed',!!isSub);document.getElementById('cCnt').textContent=(v.comments||new Array()).length;renderC()}
+function toggleDesc(){const d=document.getElementById('dDesc');d.style.display=d.style.display==='block'?'none':'block'}
+async function like(){const l=list();if(!l.length)return;const v=l.at(idx);if(!v.liked_by)v.liked_by=new Array();const i=v.liked_by.indexOf(user);if(i===-1){v.liked_by.push(user);v.likes++}else{v.liked_by.splice(i,1);v.likes--}render();await sb.from('videos').update({likes:v.likes,liked_by:v.liked_by}).eq('id',v.id)}
+function sub(){const l=list();if(!l.length)return;const a=l.at(idx).author;if(!subs[user])subs[user]={};subs[user][a]=!subs[user][a];localStorage.setItem('subscriptions',JSON.stringify(subs));render()}
+function share(){const l=list();if(!l.length)return;navigator.clipboard.writeText(window.location.href.split('#').at(0)+'#video-'+l.at(idx).id).catch(function(){});toast('🔗 Ссылка скопирована!')}
+function drawer(s){document.getElementById('drawer').style.display=s?'flex':'none'}
+async function addC(){const l=list(),inp=document.getElementById('cIn'),txt=inp.value.trim();if(!l.length||!txt)return;const v=l.at(idx);if(!v.comments)v.comments=new Array();v.comments.push({author:user,text:txt});inp.value='';document.getElementById('cCnt').textContent=v.comments.length;renderC();await sb.from('videos').update({comments:v.comments}).eq('id',v.id)}
+function renderC(){const cl=document.getElementById('cList'),l=list();cl.innerHTML='';if(!l.length)return;(l.at(idx).comments||new Array()).forEach(function(c){const d=document.createElement('div');d.className='c-item';const sp=document.createElement('span');sp.className='c-auth';sp.textContent='<'+c.author+'>: ';d.appendChild(sp);d.appendChild(document.createTextNode(c.text));cl.appendChild(d)});cl.scrollTop=cl.scrollHeight}
+function step(dir){const l=list();if(l.length>1){idx=(idx+dir+l.length)%l.length;render()}}
+let ty=0,pb=document.getElementById('box'),wl=false;
+pb.addEventListener('touchstart',function(e){ty=e.changedTouches.item(0).screenY},{passive:true});
+pb.addEventListener('touchend',function(e){if(cat!=='shorts')return;const d=ty-e.changedTouches.item(0).screenY;if(Math.abs(d)>45)step(d>0?1:-1)},{passive:true});
+pb.addEventListener('wheel',function(e){if(cat!=='shorts'||wl)return;if(Math.abs(e.deltaY)>20){wl=true;step(e.deltaY>0?1:-1);setTimeout(function(){wl=false},450)}},{passive:true});
 </script>
 </body>
 </html>

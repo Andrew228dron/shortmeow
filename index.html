@@ -109,13 +109,14 @@ function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==u
   const nm=el('div','overlay');nm.id='nickModal';
   const nbox=el('div','modal');
   nbox.appendChild(el('h2','','Вход / Регистрация'));
-  const np=el('p','','Введите уникальный никнейм и выберите аватарку.');np.style.cssText='color:var(--mut);font-size:13px;margin-bottom:12px';
-  const ni=el('input');ni.id='nickIn';ni.placeholder='Ваш никнейм...';ni.onkeydown=function(e){if(e.key==='Enter')login()};
-  const al=el('label','','Аватарка (необязательно):');al.style.cssText='display:block;font-size:12px;color:var(--mut);margin-bottom:4px';
+  const np=el('p','','Введите ник и пароль. Если ник новый — создастся аккаунт; если ваш — войдёте с любого устройства.');np.style.cssText='color:var(--mut);font-size:13px;margin-bottom:12px';
+  const ni=el('input');ni.id='nickIn';ni.placeholder='Ваш никнейм...';
+  const pi2=el('input');pi2.type='password';pi2.id='passIn';pi2.placeholder='Пароль...';pi2.onkeydown=function(e){if(e.key==='Enter')login()};
+  const al=el('label','','Аватарка (при создании аккаунта):');al.style.cssText='display:block;font-size:12px;color:var(--mut);margin-bottom:4px';
   const ai=el('input');ai.type='file';ai.accept='image/*';ai.id='avaIn';
-  const ne=el('div','err','Этот ник уже занят!');ne.id='nickErr';
-  const lb=el('button','primary','Войти');lb.id='loginBtn';lb.style.width='100%';lb.onclick=login;
-  nbox.append(np,ni,al,ai,ne,lb);nm.appendChild(nbox);document.body.appendChild(nm);
+  const ne=el('div','err','Ошибка');ne.id='nickErr';
+  const lb=el('button','primary','Войти / Создать');lb.id='loginBtn';lb.style.width='100%';lb.onclick=login;
+  nbox.append(np,ni,pi2,al,ai,ne,lb);nm.appendChild(nbox);document.body.appendChild(nm);
 
   const um=el('div','overlay hidden');um.id='upModal';
   const ubox=el('div','modal');
@@ -124,7 +125,7 @@ function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==u
   const vf=el('input');vf.type='file';vf.accept='video/*';vf.id='vFile';
   const vt=el('input');vt.id='vTitle';vt.placeholder='Название видео';
   const vd=el('textarea');vd.id='vDesc';vd.rows=3;vd.placeholder='Описание видео...';
-  const urow=el('div');urow.style.cssText='display:flex;gap:10px';
+const urow=el('div');urow.style.cssText='display:flex;gap:10px';
 const pb=el('button','primary','Опубликовать');pb.id='pubBtn';pb.style.flex='1';pb.onclick=upload;
 const cb=el('button','','Отмена');cb.onclick=function(){toggleUp(false)};
 urow.append(pb,cb);ubox.append(up,vf,vt,vd,urow);um.appendChild(ubox);document.body.appendChild(um);
@@ -144,9 +145,9 @@ const es=el('p','','Подождите секунду');es.id='eSub';es.style.cs
 const eb=el('button','primary','+ Добавить видео');eb.onclick=function(){toggleUp(true)};
 emp.append(et,es,eb);
 const grd=el('div','grid');grd.id='grid';
-const pv=el('div','profile-view');pv.id='profView';
-const ph=el('div','prof-head');
-const pa=el('div','ava prof-ava');pa.id='pAva';
+
+
+pa.id='pAva';
 const pi=el('div','prof-info');
 const pn=el('div','prof-name','@автор');pn.id='pName';
 const ps=el('div','prof-stats','0 подписчиков');ps.id='pStats';
@@ -232,19 +233,36 @@ if(up.error)return'';
 return sb.storage.from('videos').getPublicUrl(path).data.publicUrl;
 }
 async function login(){
-const n=document.getElementById('nickIn').value.trim(),err=document.getElementById('nickErr'),btn=document.getElementById('loginBtn'),af=document.getElementById('avaIn').files.item(0);
+const n=document.getElementById('nickIn').value.trim(),p=document.getElementById('passIn').value.trim(),err=document.getElementById('nickErr'),btn=document.getElementById('loginBtn'),af=document.getElementById('avaIn').files.item(0);
 if(!n){err.textContent='Введите никнейм!';err.style.display='block';return}
+if(!p){err.textContent='Введите пароль!';err.style.display='block';return}
 if(!sb)return;
 btn.disabled=true;btn.textContent='Проверка...';err.style.display='none';
 const check=await sb.from('users').select('*').ilike('nick',n);
-if(check.data&&check.data.length>0){err.textContent='Этот ник уже занят!';err.style.display='block';btn.disabled=false;btn.textContent='Войти';return}
+if(check.data&&check.data.length>0){
+const existing=check.data.at(0);
+// Если пароль у старого аккаунта ещё не задан — привязываем введённый пароль
+if(!existing.password){
+await sb.from('users').update({password:p}).eq('nick',existing.nick);
+existing.password=p;
+}
+if(existing.password!==p){
+err.textContent='Неверный пароль для этого ника!';
+err.style.display='block';btn.disabled=false;btn.textContent='Войти / Создать';return;
+}
+usersMap[existing.nick]=existing;
+user=existing.nick;localStorage.setItem('currentUser',user);
+updateBadge();btn.disabled=false;btn.textContent='Войти / Создать';
+toast('С возвращением, '+user+'!');render();return;
+}
 let avaUrl='';if(af){btn.textContent='Загрузка аватарки...';avaUrl=await uploadAvatarFile(af)}
-const nu={nick:n,avatar:avaUrl,subscribers:new Array(),bio:'Автор на платформе Шортс'};
+const nu={nick:n,password:p,avatar:avaUrl,subscribers:new Array(),bio:'Автор на платформе Шортс'};
 await sb.from('users').insert(nu);usersMap[n]=nu;user=n;localStorage.setItem('currentUser',user);
-updateBadge();btn.disabled=false;btn.textContent='Войти';render();
+updateBadge();btn.disabled=false;btn.textContent='Войти / Создать';
+toast('Аккаунт создан!');render();
 }
 function openMyMenu(){if(!user){document.getElementById('nickModal').classList.remove('hidden');return}openProfile(user)}
-function logout(){user='';localStorage.removeItem('currentUser');profUser='';document.getElementById('nickIn').value='';document.getElementById('avaIn').value='';document.getElementById('nickErr').style.display='none';document.getElementById('nickModal').classList.remove('hidden')}
+function logout(){user='';localStorage.removeItem('currentUser');profUser='';document.getElementById('nickIn').value='';document.getElementById('passIn').value='';document.getElementById('avaIn').value='';document.getElementById('nickErr').style.display='none';document.getElementById('nickModal').classList.remove('hidden')}
 function toggleUp(s){document.getElementById('upModal').classList.toggle('hidden',!s)}
 function upload(){
 const fIn=document.getElementById('vFile'),btn=document.getElementById('pubBtn');
@@ -275,7 +293,7 @@ if(!usersMap[a])usersMap[a]={nick:a,avatar:'',subscribers:new Array(),bio:'Ав�
 const u=usersMap[a];if(!u.subscribers)u.subscribers=new Array();
 u.subscribers=u.subscribers.filter(function(s){return s!==a});
 const i=u.subscribers.indexOf(user);if(i===-1)u.subscribers.push(user);else u.subscribers.splice(i,1);
-render();await sb.from('users').upsert({nick:a,avatar:u.avatar||'',subscribers:u.subscribers,bio:u.bio||''});
+render();await sb.from('users').update({subscribers:u.subscribers}).eq('nick',a);
 }
 function openProfile(a){if(!a)return;profUser=a;profTab='all';drawer(false);render()}
 function closeProfile(){profUser='';render()}
@@ -287,7 +305,7 @@ const f=inp.files.item(0);if(!f)return;toast('Обновление аватар�
 const url=await uploadAvatarFile(f);if(!url)return alert('Ошибка загрузки');
 if(!usersMap[user])usersMap[user]={nick:user,subscribers:new Array()};
 usersMap[user].avatar=url;updateBadge();render();
-await sb.from('users').upsert({nick:user,avatar:url,subscribers:usersMap[user].subscribers||new Array(),bio:usersMap[user].bio||''});
+await sb.from('users').update({avatar:url}).eq('nick',user);
 toast('Аватарка обновлена!');
 };inp.click();
 }
@@ -295,7 +313,12 @@ async function editMyBio(){
 const next=prompt('Описание канала:',(usersMap[user]&&usersMap[user].bio)||'');if(next===null)return;
 if(!usersMap[user])usersMap[user]={nick:user,subscribers:new Array()};
 usersMap[user].bio=next.trim()||'Автор на платформе Шортс';render();
-await sb.from('users').upsert({nick:user,avatar:usersMap[user].avatar||'',subscribers:usersMap[user].subscribers||new Array(),bio:usersMap[user].bio});
+await sb.from('users').update({bio:usersMap[user].bio}).eq('nick',user);
+}
+async function changeMyPass(){
+const next=prompt('Введите новый пароль:');if(!next||!next.trim())return;
+await sb.from('users').update({password:next.trim()}).eq('nick',user);
+toast('Пароль изменён!');
 }
 function render(){
 const l=list(),empty=document.getElementById('empty'),box=document.getElementById('box'),grid=document.getElementById('grid'),main=document.getElementById('main'),prof=document.getElementById('profView');
@@ -310,10 +333,11 @@ document.getElementById('pStats').textContent=getSubCount(profUser)+' подпи
 document.getElementById('pBio').textContent=u.bio||'Автор на платформе Шортс';
 const pAct=document.getElementById('pActions');pAct.innerHTML='';
 if(profUser===user){
-const b1=el('button','','🖼 Сменить аватар');b1.onclick=changeMyAvatar;
+const b1=el('button','','🖼 Аватар');b1.onclick=changeMyAvatar;
 const b2=el('button','','✏️ Описание');b2.onclick=editMyBio;
-const b3=el('button','','🚪 Сменить ник');b3.onclick=logout;
-pAct.append(b1,b2,b3);
+const b3=el('button','','🔑 Пароль');b3.onclick=changeMyPass;
+const b4=el('button','','🚪 Выйти');b4.onclick=logout;
+pAct.append(b1,b2,b3,b4);
 }else{
 const isSub=isSubscribedTo(profUser),sbBtn=el('button',isSub?'sub-btn subbed':'primary',isSub?'Вы подписаны':'Подписаться');
 sbBtn.onclick=function(){subAuthor(profUser)};pAct.appendChild(sbBtn);

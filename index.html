@@ -102,7 +102,7 @@ body.mob .grid{grid-template-columns:repeat(2,1fr)!important;gap:10px}
 <script>
 const SB_URL='https://'+'tqzjyaeqwgwjtuqoqeiu'+'.supabase.co';
 const SB_KEY='sb_publishable_O1fbyRieN7m6ujVgv1uEBg_2HWf2t4G';
-const SDK_SRC='https://'+'https://unpkg.com';
+const SDK_SRC='https://'+'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 
 (function initDOM(){
@@ -121,7 +121,7 @@ function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==u
   const um=el('div','overlay hidden');um.id='upModal';
   const ubox=el('div','modal');
   ubox.appendChild(el('h2','','Добавить видео'));
-  const up=el('p','','До 1:30 — в Шортс. Больше 1:30 — в Длинные видео.');up.style.cssText='color:var(--mut);font-size:12px;margin-bottom:12px';
+  const up=el('p','','До 1:30 — в Шортс. Больше 1:30 — в Длинные видео (до 50 МБ).');up.style.cssText='color:var(--mut);font-size:12px;margin-bottom:12px';
   const vf=el('input');vf.type='file';vf.accept='video/*';vf.id='vFile';
   const vt=el('input');vt.id='vTitle';vt.placeholder='Название видео';
   const vd=el('textarea');vd.id='vDesc';vd.rows=3;vd.placeholder='Описание видео...';
@@ -264,8 +264,8 @@ async function login(){
       if(!ex.password){await sb.from('users').update({password:p}).eq('nick',ex.nick);ex.password=p}
       if(ex.password!==p){err.textContent='Неверный пароль для этого ника!';err.style.display='block';btn.disabled=false;btn.textContent='Войти / Создать';return}
       usersMap[ex.nick]=ex;user=ex.nick;localStorage.setItem('currentUser',user);
-      updateBadge();btn.disabled=false;btn.textContent='Войти / Создать';toast('С возвращением, '+user+'!');render();return;
-    }
+updateBadge();btn.disabled=false;btn.textContent='Войти / Создать';toast('С возвращением, '+user+'!');render();return;
+}
 let avaUrl='';if(af){btn.textContent='Загрузка аватарки...';avaUrl=await uploadAvatarFile(af)}
 const nu={nick:n,password:p,avatar:avaUrl,subscribers:new Array(),bio:'Автор на платформе Шортс'};
 const ins=await sb.from('users').insert(nu);
@@ -280,20 +280,38 @@ function toggleUp(s){document.getElementById('upModal').classList.toggle('hidden
 function upload(){
 const fIn=document.getElementById('vFile'),btn=document.getElementById('pubBtn');
 if(!fIn.files.length)return alert('Выберите видеофайл!');
-const f=fIn.files.item(0),tmp=el('video');tmp.preload='metadata';tmp.src=URL.createObjectURL(f);
-btn.disabled=true;btn.textContent='Загрузка...';
-tmp.onloadedmetadata=async function(){
-const c=tmp.duration<=90?'shorts':'long',fn=Date.now()+'_'+Math.random().toString(36).slice(2,7)+'.'+(f.name.split('.').pop()||'mp4');
+const f=fIn.files.item(0);
+if(f.size > 50 * 1024 * 1024) return alert('Файл слишком большой (' + Math.round(f.size/1024/1024) + ' МБ)! В бесплатном облаке максимум 50 МБ. Сожмите видео и попробуйте снова.');
+btn.disabled=true;btn.textContent='Чтение видео...';
+const tmp=el('video');
+tmp.preload='metadata';
+tmp.src=URL.createObjectURL(f);
+let started=false;
+async function startUpload(dur){
+if(started)return;
+started=true;
+btn.textContent='Загрузка в облако...';
+const c=(dur && dur <= 90) ? 'shorts' : 'long';
+const fn=Date.now()+'_'+Math.random().toString(36).slice(2,7)+'.'+(f.name.split('.').pop()||'mp4');
+try{
 const up=await sb.storage.from('videos').upload(fn,f);
-if(up.error){alert(up.error.message);btn.disabled=false;btn.textContent='Опубликовать';return}
+if(up.error){alert('Ошибка хранилища: '+up.error.message);btn.disabled=false;btn.textContent='Опубликовать';return}
 const pubUrl=sb.storage.from('videos').getPublicUrl(fn).data.publicUrl;
 const nv={id:Date.now(),url:pubUrl,author:user,title:document.getElementById('vTitle').value.trim()||f.name,desc:document.getElementById('vDesc').value.trim()||'Описание отсутствует.',category:c,likes:0,liked_by:new Array(),comments:new Array()};
-const ins=await sb.from('videos').insert(nv);btn.disabled=false;btn.textContent='Опубликовать';
-if(ins.error){alert(ins.error.message);return}
+const ins=await sb.from('videos').insert(nv);
+btn.disabled=false;btn.textContent='Опубликовать';
+if(ins.error){alert('Ошибка базы: '+ins.error.message);return}
 videos.push(nv);profUser='';cat=c;watchLong=false;updateHead();idx=list().length-1;
 fIn.value='';document.getElementById('vTitle').value='';document.getElementById('vDesc').value='';toggleUp(false);render();
 toast(c==='shorts'?'📱 Загружено в Шортс!':'📺 Загружено в Длинные видео!');
-};
+}catch(e){
+alert('Сбой загрузки: '+e.message);
+btn.disabled=false;btn.textContent='Опубликовать';
+}
+}
+tmp.onloadedmetadata=function(){ startUpload(tmp.duration); };
+tmp.onerror=function(){ startUpload(100); };
+setTimeout(function(){ startUpload(100); }, 3000);
 }
 function updateHead(){document.getElementById('hTitle').textContent=cat==='shorts'?'Шортс':'Длинные видео';document.getElementById('modeBtn').textContent=cat==='shorts'?'📺 Длинные видео':'📱 Шортс'}
 function switchCat(){profUser='';cat=cat==='shorts'?'long':'shorts';watchLong=false;updateHead();const l=list();idx=l.length?l.length-1:0;drawer(false);render()}

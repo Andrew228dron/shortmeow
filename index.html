@@ -2,443 +2,334 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Шортс</title>
+<title>Карта Приключений Кода</title>
 <style>
-:root{--bg:#0f1115;--card:#181b21;--acc:#00a8e8;--acc-h:#0086ba;--txt:#fff;--mut:#9aa0a6;--err:#ff4757}
-*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,Arial,sans-serif}
-body{background:var(--bg);color:var(--txt);height:100vh;overflow:hidden;display:flex;flex-direction:column}
-header{height:60px;background:var(--card);border-bottom:1px solid #262a33;display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:10;flex-shrink:0}
-.logo{cursor:pointer}
-.logo span{background:var(--acc);color:#fff;padding:4px 12px;border-radius:6px;font-size:18px;font-weight:800}
-.nav{display:flex;gap:8px;align-items:center}
-button{background:#262a33;color:var(--txt);border:none;padding:8px 13px;border-radius:8px;cursor:pointer;font-weight:600;transition:.2s;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-button:hover{background:#323743}
-button.primary{background:var(--acc);color:#fff}
-button.primary:hover{background:var(--acc-h)}
-button:disabled{opacity:.5;cursor:not-allowed}
-.ava{width:26px;height:26px;border-radius:50%;object-fit:cover;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;overflow:hidden}
-.ava img{width:100%;height:100%;object-fit:cover;display:block}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:100}
-.modal{background:var(--card);padding:24px;border-radius:16px;width:90%;max-width:390px;border:1px solid #2c313c}
-.modal h2{margin-bottom:10px;font-size:20px}
-.modal input,.modal textarea{width:100%;padding:10px;margin-bottom:10px;border-radius:8px;border:1px solid #323743;background:var(--bg);color:#fff;outline:none}
-.err{color:var(--err);font-size:13px;margin-bottom:10px;display:none}
-main{flex:1;display:flex;justify-content:center;align-items:center;position:relative;overflow:hidden;padding:16px}
-main.scroll{align-items:flex-start;overflow-y:auto}
-.empty{text-align:center;color:var(--mut);margin:auto}
-.grid{display:none;grid-template-columns:repeat(6,1fr);gap:14px;width:100%;max-width:1600px;padding-bottom:24px}
-@media(max-width:1200px){.grid{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}
-.g-card{background:var(--card);border-radius:12px;overflow:hidden;cursor:pointer;border:1px solid #262a33;transition:.15s;display:flex;flex-direction:column;position:relative}
-.g-card:hover{transform:translateY(-3px);border-color:var(--acc)}
-.g-thumb{width:100%;aspect-ratio:16/9;background:#000;object-fit:cover;display:block;pointer-events:none}
-.g-meta{padding:10px;display:flex;gap:8px;align-items:flex-start}
-.g-title{font-size:13px;font-weight:700;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.g-auth{font-size:12px;color:var(--mut)}
-.player-box{display:none;position:relative;background:#000;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.6);width:fit-content;height:fit-content;max-width:95vw;max-height:calc(100vh - 92px)}
-video#vid{display:block;width:auto;height:auto;max-width:95vw;max-height:calc(100vh - 92px);cursor:pointer}
-.top-bar{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:8px;z-index:5}
-.vol{background:rgba(0,0,0,.65);padding:6px 12px;border-radius:20px;display:flex;align-items:center;gap:8px}
-.vol input{width:75px;accent-color:var(--acc);cursor:pointer}
-.back-btn{background:rgba(0,0,0,.75);padding:6px 12px;border-radius:20px;font-size:13px;display:none}
-.info{position:absolute;bottom:0;left:0;right:68px;padding:20px 14px 16px;background:linear-gradient(transparent,rgba(0,0,0,.92));z-index:4}
-.auth-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
-.auth-link{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-weight:700;font-size:14px}
-.auth-link:hover{text-decoration:underline}
-.sub-btn{padding:4px 10px;font-size:12px;border-radius:14px;background:var(--acc)}
-.sub-btn.subbed{background:#323743;color:var(--mut)}
-.v-title{font-size:14px;font-weight:600;cursor:pointer;display:inline-block}
-.v-title:hover{text-decoration:underline}
-.v-desc{font-size:13px;color:#d1d5db;margin-top:8px;background:rgba(24,27,33,.92);padding:8px 10px;border-radius:8px;display:none}
-.actions{position:absolute;right:10px;bottom:16px;display:flex;flex-direction:column;gap:10px;align-items:center;z-index:5}
-.act-btn{display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);border-radius:50%;width:42px;height:42px;font-size:17px;padding:0}
-.act-btn.liked{color:var(--err)}
-.act-lbl{font-size:11px;margin-top:2px;font-weight:600;text-shadow:0 1px 3px #000;text-align:center}
-.toast{position:fixed;top:75px;left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:600;z-index:200;display:none}
-.drawer{position:absolute;inset:0;background:var(--card);z-index:10;display:none;flex-direction:column;padding:14px;min-width:280px}
-.d-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #2c313c}
-.c-list{flex:1;overflow-y:auto;padding:10px 0;display:flex;flex-direction:column;gap:8px}
-.c-item{background:var(--bg);padding:9px 12px;border-radius:8px;font-size:14px;word-break:break-word;display:flex;align-items:flex-start;gap:8px}
-.c-auth{font-weight:700;color:var(--acc);cursor:pointer}
-.c-form{display:flex;gap:8px;padding-top:10px;border-top:1px solid #2c313c}
-.c-form input{flex:1;padding:9px;border-radius:8px;border:1px solid #323743;background:var(--bg);color:#fff}
-.hidden{display:none!important}
-.profile-view{display:none;width:100%;max-width:1200px;flex-direction:column;gap:16px;padding-bottom:30px}
-.prof-head{background:var(--card);border:1px solid #262a33;border-radius:16px;padding:20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.prof-ava{width:76px;height:76px;font-size:30px}
-.prof-info{flex:1;min-width:200px}
-.prof-name{font-size:22px;font-weight:800}
-.prof-stats{color:var(--mut);font-size:14px;margin:4px 0 8px}
-.prof-bio{font-size:13px;color:#d1d5db}
-.prof-tabs{display:flex;gap:8px;border-bottom:1px solid #262a33;padding-bottom:10px;flex-wrap:wrap}
-.prof-tabs button.active{background:var(--acc);color:#fff}
-.prof-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-@media(max-width:1000px){.prof-grid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:650px){.prof-grid{grid-template-columns:repeat(2,1fr)}}
-.badge-type{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.8);padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700}
-body.mob header{padding:8px;height:auto;flex-wrap:wrap;gap:6px}
-body.mob .nav{width:100%;justify-content:space-between;gap:4px;flex-wrap:wrap}
-body.mob .nav button{padding:7px 6px;font-size:11px;flex:1}
-body.mob main{padding:0}
-body.mob main.scroll{padding:10px}
-body.mob .player-box{width:100vw!important;height:calc(100vh - 96px)!important;max-width:100vw!important;max-height:calc(100vh - 96px)!important;border-radius:0}
-body.mob video#vid{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain}
-body.mob .actions{right:12px;bottom:26px;gap:14px}
-body.mob .act-btn{width:54px;height:54px;font-size:24px;background:rgba(0,0,0,.75)}
-body.mob .act-lbl{font-size:13px}
-body.mob .info{right:80px;bottom:24px}
-body.mob .drawer{top:26%;border-radius:20px 20px 0 0;border-top:2px solid var(--acc);padding:16px}
-body.mob .c-item{font-size:16px;padding:12px}
-body.mob .c-form input{padding:13px;font-size:16px}
-body.mob .c-form button{padding:0 20px;font-size:18px}
-body.mob .grid{grid-template-columns:repeat(2,1fr)!important;gap:10px}
+* { user-select: none; -webkit-user-select: none; }
+textarea { user-select: text; -webkit-user-select: text; }
+
+body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; background: #181825; color: #cdd6f4; }
+.box { max-width: 1100px; margin: auto; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
+select, .reset-btn, .game-btn { padding: 10px 14px; font-size: 15px; border-radius: 8px; background: #313244; color: #fff; border: 1px solid #585b70; cursor: pointer; }
+.reset-btn { background: #45475a; font-size: 13px; }
+.reset-btn:hover { background: #f38ba8; color: #111; }
+.game-btn { background: #cba6f7; color: #11111b; font-weight: bold; border: none; }
+
+.map-card { background: #24273a; border-radius: 14px; padding: 12px; margin-bottom: 20px; border: 2px solid #363a4f; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+.map-wrap { position: relative; width: 100%; height: 340px; border-radius: 10px; overflow: hidden; }
+#mapCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+#mapPins { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; }
+
+.pin { position: absolute; transform: translate(-50%, -50%); width: 42px; height: 42px; border-radius: 50%; font-size: 16px; font-weight: bold; cursor: pointer; border: 3px solid #fff; background: #313244; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.6); transition: 0.2s; }
+.pin:hover { transform: translate(-50%, -50%) scale(1.15); }
+.pin.locked { background: #1e1e2e; border-color: #585b70; color: #6c7086; cursor: not-allowed; }
+.pin.unlocked { background: #f9e2af; color: #11111b; border-color: #fff; animation: pulse 1.5s infinite; }
+.pin.completed { background: #a6e3a1; color: #11111b; border-color: #fff; }
+.pin.selected { outline: 4px solid #f38ba8; transform: translate(-50%, -50%) scale(1.2); }
+.pin-label { position: absolute; top: 48px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: rgba(17, 17, 27, 0.9); padding: 3px 8px; border-radius: 5px; font-size: 11px; color: #fff; pointer-events: none; border: 1px solid rgba(255,255,255,0.15); }
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(249, 226, 175, 0.7); }
+  70% { box-shadow: 0 0 0 12px rgba(249, 226, 175, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(249, 226, 175, 0); }
+}
+
+.grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; }
+@media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+.card { background: #24273a; padding: 20px; border-radius: 12px; border: 1px solid #363a4f; }
+h2, h3 { margin-top: 0; color: #89b4fa; }
+.task { background: #181825; padding: 12px; border-left: 4px solid #a6e3a1; margin-top: 15px; border-radius: 4px; }
+textarea { width: 100%; height: 180px; background: #11111b; color: #a6e3a1; font-family: monospace; font-size: 15px; padding: 12px; box-sizing: border-box; border: 1px solid #45475a; border-radius: 8px; }
+button.act { padding: 10px 16px; font-size: 14px; font-weight: bold; cursor: pointer; border: none; border-radius: 6px; margin-top: 10px; margin-right: 6px; }
+.run { background: #a6e3a1; color: #111; }
+.hint { background: #f9e2af; color: #111; }
+.clr { background: #f38ba8; color: #111; }
+.out { margin-top: 15px; background: #11111b; padding: 15px; border-radius: 8px; min-height: 75px; font-family: monospace; white-space: pre-wrap; border: 1px solid #313244; }
+iframe { width: 100%; height: 120px; background: #fff; border: none; margin-top: 10px; border-radius: 6px; }
+.game-panel { display: none; background: #24273a; border: 2px solid #cba6f7; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+#gameFrame { width: 100%; height: 280px; background: #000; border-radius: 8px; margin-top: 0; }
 </style>
 </head>
 <body>
-<div class="toast" id="toast"></div>
-<header id="hdr"></header>
-<main id="main"></main>
+<div class="box">
+  <div class="top">
+    <h2>Карта Приключений Кода (12 уровней)</h2>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="game-btn" onclick="toggleGameBox()">это кнопка для веб игр</button>
+      <select id="sel" onchange="changeLang()">
+        <option value="0">1. Python (Лесная долина)</option>
+        <option value="1">2. JavaScript (Кибер-город)</option>
+        <option value="2">3. Lua (Остров Roblox)</option>
+        <option value="3">4. HTML (Архипелаг Сайтов)</option>
+        <option value="4">5. C++ (Вулкан Скорости)</option>
+        <option value="5">6. C# (Планета Unity)</option>
+        <option value="6">7. Java (Кофейные горы)</option>
+        <option value="7">8. PHP (Серверный замок)</option>
+        <option value="8">9. Go (Облачный экспресс)</option>
+        <option value="9">10. SQL (Подземелье Данных)</option>
+      </select>
+      <button class="reset-btn" onclick="resetProgress()">Сбросить карту</button>
+    </div>
+  </div>
+
+  <div class="game-panel" id="gamePanel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="color:#cba6f7; margin:0;">Песочница для JavaScript-игр</h3>
+      <button class="clr" style="margin:0; padding:6px 12px;" onclick="toggleGameBox()">Закрыть</button>
+    </div>
+    <div class="game-grid">
+      <div>
+        <textarea id="gameCode" style="height:280px;" spellcheck="false"></textarea>
+        <button class="run" onclick="runWebGame()">Запустить игру</button>
+      </div>
+      <div><iframe id="gameFrame"></iframe></div>
+    </div>
+  </div>
+
+  <div class="map-card">
+    <div class="map-wrap" id="mapWrap">
+      <canvas id="mapCanvas"></canvas>
+      <div id="mapPins"></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3 id="tTitle">Загрузка...</h3>
+      <p id="tInfo"></p>
+      <div class="task"><b>Задание:</b> <span id="tTask"></span></div>
+    </div>
+    <div class="card">
+      <h3>Редактор кода</h3>
+      <textarea id="ed" spellcheck="false"></textarea>
+      <div>
+        <button class="act run" onclick="checkCode()">Запустить и Проверить</button>
+        <button class="act hint" onclick="showHint()">Подсказка</button>
+        <button class="act clr" onclick="ed.value=''; out.innerText='Очищено';">Очистить</button>
+      </div>
+      <div class="out" id="out">Нажми «Запустить и Проверить»...</div>
+      <iframe id="frame" style="display:none"></iframe>
+    </div>
+  </div>
+</div>
+
 <script>
-const SB_URL='https://'+'tqzjyaeqwgwjtuqoqeiu'+'.supabase.co';
-const SB_KEY='sb_publishable_O1fbyRieN7m6ujVgv1uEBg_2HWf2t4G';
-const SDK_SRC='https://'+'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+document.getElementById("gameCode").value = '<canvas id="c" width="400" height="260"></canvas>\n<scr' + 'ipt>\nconst c=document.getElementById("c"),ctx=c.getContext("2d");let x=180,y=110;\ndocument.addEventListener("keydown",e=>{if(e.key=="ArrowRight")x+=15;if(e.key=="ArrowLeft")x-=15;if(e.key=="ArrowUp")y-=15;if(e.key=="ArrowDown")y+=15;});\nfunction loop(){ctx.fillStyle="#111";ctx.fillRect(0,0,400,260);ctx.fillStyle="#a6e3a1";ctx.fillRect(x,y,30,30);ctx.fillStyle="#fff";ctx.fillText("Двигай квадрат стрелками!",10,20);requestAnimationFrame(loop);}loop();\n</scr' + 'ipt>';
 
-(function initDOM(){
-  const nm=el('div','overlay');nm.id='nickModal';
-  const nbox=el('div','modal');
-  nbox.appendChild(el('h2','','Вход / Регистрация'));
-  const np=el('p','','Введите ник и пароль. Если ник новый — создастся аккаунт; если ваш — войдёте с любого устройства.');np.style.cssText='color:var(--mut);font-size:13px;margin-bottom:12px';
-  const ni=el('input');ni.id='nickIn';ni.placeholder='Ваш никнейм...';
-  const pi2=el('input');pi2.type='password';pi2.id='passIn';pi2.placeholder='Пароль...';pi2.onkeydown=function(e){if(e.key==='Enter')login()};
-  const al=el('label','','Аватарка (при создании аккаунта):');al.style.cssText='display:block;font-size:12px;color:var(--mut);margin-bottom:4px';
-  const ai=el('input');ai.type='file';ai.accept='image/*';ai.id='avaIn';
-  const ne=el('div','err','Ошибка');ne.id='nickErr';
-  const lb=el('button','primary','Войти / Создать');lb.id='loginBtn';lb.style.width='100%';lb.onclick=login;
-  nbox.append(np,ni,pi2,al,ai,ne,lb);nm.appendChild(nbox);document.body.appendChild(nm);
+const points = [
+  { x: 7,  y: 72, label: "Старт" },
+  { x: 15, y: 32, label: "Переменные" },
+  { x: 23, y: 72, label: "Математика" },
+  { x: 31, y: 32, label: "Условия" },
+  { x: 39, y: 72, label: "Босс 1" },
+  { x: 47, y: 32, label: "Циклы" },
+  { x: 55, y: 72, label: "Списки" },
+  { x: 63, y: 32, label: "Функции" },
+  { x: 71, y: 72, label: "Секрет" },
+  { x: 79, y: 32, label: "Логика" },
+  { x: 87, y: 72, label: "Финал" },
+  { x: 94, y: 28, label: "КОРОНА" }
+];
 
-  const um=el('div','overlay hidden');um.id='upModal';
-  const ubox=el('div','modal');
-  ubox.appendChild(el('h2','','Добавить видео'));
-  const up=el('p','','До 1:30 — в Шортс. Больше 1:30 — в Длинные видео (до 50 МБ).');up.style.cssText='color:var(--mut);font-size:12px;margin-bottom:12px';
-  const vf=el('input');vf.type='file';vf.accept='video/*';vf.id='vFile';
-  const vt=el('input');vt.id='vTitle';vt.placeholder='Название видео';
-  const vd=el('textarea');vd.id='vDesc';vd.rows=3;vd.placeholder='Описание видео...';
-  const urow=el('div');urow.style.cssText='display:flex;gap:10px';
-  const pb=el('button','primary','Опубликовать');pb.id='pubBtn';pb.style.flex='1';pb.onclick=upload;
-  const cb=el('button','','Отмена');cb.onclick=function(){toggleUp(false)};
-  urow.append(pb,cb);ubox.append(up,vf,vt,vd,urow);um.appendChild(ubox);document.body.appendChild(um);
+const themes = [
+  { sky: "#1b4332", ground: "#2d6a4f", hill: "#40916c", accent: "#95d5b2" },
+  { sky: "#10002b", ground: "#240046", hill: "#3c096c", accent: "#e0aaff" },
+  { sky: "#03045e", ground: "#0077b6", hill: "#00b4d8", accent: "#90e0ef" },
+  { sky: "#370617", ground: "#6a040f", hill: "#9d0208", accent: "#faa307" },
+  { sky: "#2b2d42", ground: "#8d99ae", hill: "#ef233c", accent: "#edf2f4" },
+  { sky: "#1d3557", ground: "#457b9d", hill: "#a8dadc", accent: "#f1faee" },
+  { sky: "#3d2c2e", ground: "#6f4e37", hill: "#a67b5b", accent: "#ecb176" },
+  { sky: "#231942", ground: "#5e548e", hill: "#9f86c0", accent: "#be95c4" },
+  { sky: "#003049", ground: "#669bbc", hill: "#fdf0d5", accent: "#c1121f" },
+  { sky: "#14213d", ground: "#fca311", hill: "#e5e5e5", accent: "#ffffff" }
+];
 
-  const hdr=document.getElementById('hdr');
-  const lg=el('div','logo');lg.onclick=closeProfile;
-  const hs=el('span','','Шортс');hs.id='hTitle';lg.appendChild(hs);
-  const nv=el('div','nav');
-  const bDev=el('button','','💻 Сейчас устройство: ПК');bDev.id='devBtn';bDev.onclick=toggleDev;
-  const bMod=el('button','','📺 Длинные видео');bMod.id='modeBtn';bMod.onclick=switchCat;
-  const bAdd=el('button','primary','+ Добавить видео');bAdd.onclick=function(){toggleUp(true)};
-  const bUsr=el('button','','👤 Гость');bUsr.id='uBadge';bUsr.onclick=openMyMenu;
-  nv.append(bDev,bMod,bAdd,bUsr);hdr.append(lg,nv);
-
-  const mn=document.getElementById('main');
-  const emp=el('div','empty');emp.id='empty';
-  const et=el('h3','','Загрузка видео...');et.id='eTitle';
-  const es=el('p','','Подождите секунду');es.id='eSub';es.style.cssText='margin:8px 0 16px';
-  const eb=el('button','primary','+ Добавить видео');eb.onclick=function(){toggleUp(true)};
-  emp.append(et,es,eb);
-
-  const grd=el('div','grid');grd.id='grid';
-
-  const pv=el('div','profile-view');pv.id='profView';
-  const ph=el('div','prof-head');
-  const pa=el('div','ava prof-ava');pa.id='pAva';
-  const pi=el('div','prof-info');
-  const pn=el('div','prof-name','@автор');pn.id='pName';
-  const ps=el('div','prof-stats','0 подписчиков');ps.id='pStats';
-  const pbio=el('div','prof-bio','');pbio.id='pBio';
-  pi.append(pn,ps,pbio);
-  const pact=el('div');pact.id='pActions';pact.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
-  ph.append(pa,pi,pact);
-  const pt=el('div','prof-tabs');
-  const t1=el('button','','Все видео');t1.id='tabAll';t1.onclick=function(){setProfTab('all')};
-  const t2=el('button','','📱 Шортс');t2.id='tabShorts';t2.onclick=function(){setProfTab('shorts')};
-  const t3=el('button','','📺 Длинные видео');t3.id='tabLong';t3.onclick=function(){setProfTab('long')};
-  const t4=el('button','','← Назад');t4.style.marginLeft='auto';t4.onclick=closeProfile;
-  pt.append(t1,t2,t3,t4);
-  const pg=el('div','prof-grid');pg.id='profGrid';
-  pv.append(ph,pt,pg);
-
-  const bx=el('div','player-box');bx.id='box';
-  const tb=el('div','top-bar');
-  const bb=el('button','back-btn','← К списку');bb.id='backBtn';bb.onclick=toGrid;
-  const vl=el('div','vol');vl.appendChild(el('span','','🔊'));
-  const vi=el('input');vi.type='range';vi.id='volIn';vi.min=0;vi.max=1;vi.step=0.05;vi.value=1;vi.oninput=function(){vid.volume=this.value};
-  vl.appendChild(vi);tb.append(bb,vl);
-
-  const vEl=el('video');vEl.id='vid';vEl.loop=true;vEl.playsInline=true;vEl.onclick=function(){vEl.paused?vEl.play():vEl.pause()};
-
-  const inf=el('div','info');
-  const ar=el('div','auth-row');
-  const aw=el('span','auth-link');aw.id='dAuthWrap';aw.onclick=function(){openProfile(currentAuthor())};
-  const sbB=el('button','sub-btn','Подписаться');sbB.id='subBtn';sbB.onclick=function(){subAuthor(currentAuthor())};
-  ar.append(aw,sbB);
-  const vti=el('div','v-title');vti.id='dTitle';vti.onclick=toggleDesc;
-  const vde=el('div','v-desc');vde.id='dDesc';
-  inf.append(ar,vti,vde);
-
-  const ab=el('div','actions');
-  function mkAct(idB,ic,idL,tx,fn){const w=el('div'),b=el('button','act-btn',ic);if(idB)b.id=idB;b.onclick=fn;const l=el('div','act-lbl',tx);if(idL)l.id=idL;w.append(b,l);ab.appendChild(w)}
-  mkAct('likeBtn','❤️','lCnt','0',like);
-  mkAct('','💬','cCnt','0',function(){drawer(true)});
-  mkAct('','🔗','','Поделиться',share);
-  const bUp=el('button','act-btn','⬆️');bUp.id='prevBtn';bUp.onclick=function(){step(-1)};
-  const bDn=el('button','act-btn','⬇️');bDn.id='nextBtn';bDn.onclick=function(){step(1)};
-  ab.append(bUp,bDn);
-
-  const dr=el('div','drawer');dr.id='drawer';
-  const dh=el('div','d-head');
-  const xb=el('button','','✕');xb.style.padding='4px 10px';xb.onclick=function(){drawer(false)};
-  dh.append(el('strong','','Комментарии'),xb);
-  const cl=el('div','c-list');cl.id='cList';
-  const cf=el('div','c-form');
-  const ci=el('input');ci.id='cIn';ci.placeholder='Написать комментарий...';ci.onkeydown=function(e){if(e.key==='Enter')addC()};
-  const cb2=el('button','primary','➤');cb2.onclick=addC;
-  cf.append(ci,cb2);dr.append(dh,cl,cf);
-
-  bx.append(tb,vEl,inf,ab,dr);
-  mn.append(emp,grd,pv,bx);
-})();
-
-let sb=null,user=localStorage.getItem('currentUser')||'',videos=new Array(),usersMap={},idx=0,cat='shorts',watchLong=false,profUser='',profTab='all',isMob=localStorage.getItem('isMob')==='1';
-const vid=document.getElementById('vid');
-
-function updDev(){document.body.classList.toggle('mob',isMob);document.getElementById('devBtn').textContent=isMob?'📱 Сейчас устройство: Телефон':'💻 Сейчас устройство: ПК'}
-function toggleDev(){isMob=!isMob;localStorage.setItem('isMob',isMob?'1':'0');updDev()}
-updDev();
-function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none'},2800)}
-
-function makeAva(nick,sc){
-  const u=usersMap[nick]||{},d=el('span','ava '+(sc||''));
-  if(u.avatar){const im=el('img');im.src=u.avatar;d.appendChild(im)}else{d.textContent=(nick||'?').charAt(0).toUpperCase()}
-  return d;
+const rawCourses = [
+  {
+    name: "Python",
+    items: [
+      ["Вывод текста: print('Hello world!')", "Выведи: Hello world! или Привет мир!", "print('Hello world!')", "Hello world!"],
+      ["Переменная: hp = 100 и print(hp)", "Создай hp = 100 и выведи print(hp)", "hp = 100\nprint(hp)", "100"],
+      ["Сложение: print(25 + 15)", "Выведи сумму 25 + 15", "print(25 + 15)", "40"],
+      ["Условие: if 10 > 5:\n    print('Да')", "Если 10 > 5, выведи Да", "if 10 > 5:\n    print('Да')", "Да"],
+      ["Склейка: name = 'Hero'\nprint('Привет ' + name)", "Создай name = 'Hero' и выведи Привет Hero", "name = 'Hero'\nprint('Привет ' + name)", "Привет Hero"],
+      ["Цикл for: for i in range(3):\n    print(i)", "Запусти цикл for i in range(3): с print(i)", "for i in range(3):\n    print(i)", "0\n1\n2"],
+      ["Список: items = ['меч', 'щит']\nprint(items[0])", "Выведи первый элемент списка items", "items = ['меч', 'щит']\nprint(items[0])", "меч"],
+      ["Функция: def hi():\n    print('Йо!')\nhi()", "Создай функцию hi() и вызови её", "def hi():\n    print('Йо!')\nhi()", "Йо!"],
+      ["Цикл while: x = 3\nwhile x > 0:\n    print(x)\n    x -= 1", "Напиши цикл while x > 0:", "x = 3\nwhile x > 0:\n    print(x)\n    x -= 1", "3\n2\n1"],
+      ["Длина слова: print(len('Python'))", "Выведи длину слова 'Python' через len()", "print(len('Python'))", "6"],
+      ["Словарь: d = {'lvl': 99}\nprint(d['lvl'])", "Создай словарь d = {'lvl': 99} и выведи lvl", "d = {'lvl': 99}\nprint(d['lvl'])", "99"],
+["КОРОНА PYTHON: def win():\n    return 'Победа!'\nprint(win())", "Создай функцию win() с return 'Победа!' и выведи", "def win():\n    return 'Победа!'\nprint(win())", "Победа!"]
+]
 }
-function updateBadge(){
-  const b=document.getElementById('uBadge');b.innerHTML='';
-  if(user){b.append(makeAva(user,''),document.createTextNode(' '+user));document.getElementById('nickModal').classList.add('hidden')}else{b.textContent='👤 Гость'}
+];
+const otherData = [
+{ name: "JavaScript", base: "console.log('Hello world!')", out: "Hello world!" },
+{ name: "Lua (Roblox)", base: "print('Hello world!')", out: "Hello world!" },
+{ name: "HTML", base: "\x3Ch1\x3EПривет мир!\x3C/h1\x3E", out: "Привет мир!" },
+{ name: "C++", base: 'std::cout << "Hello world!";', out: "Hello world!" },
+{ name: "C# (Unity)", base: 'Console.WriteLine("Hello world!");', out: "Hello world!" },
+{ name: "Java", base: 'System.out.println("Hello world!");', out: "Hello world!" },
+{ name: "PHP", base: 'echo "Hello world!";', out: "Hello world!" },
+{ name: "Go", base: 'fmt.Println("Hello world!")', out: "Hello world!" },
+{ name: "SQL", base: 'SELECT * FROM players;', out: "ID | Ник\n1 | OneSmile" }
+];
+otherData.forEach(lang => {
+const list = new Array();
+for (let i = 0; i < 12; i++) {
+list.push([
+"Этап " + (i + 1) + " на карте " + lang.name + ". Повтори команду или нажми Подсказку.",
+"Уровень " + (i + 1) + ": введи " + lang.base,
+lang.base,
+lang.out
+]);
 }
-updateBadge();
-
-const sdk=el('script');sdk.src=SDK_SRC;sdk.onload=function(){sb=window.supabase.createClient(SB_URL,SB_KEY);fetchAll()};document.head.appendChild(sdk);
-
-async function fetchAll(){
-  if(!sb)return;
-  const uRes=await sb.from('users').select('*');
-  if(uRes.data){usersMap={};uRes.data.forEach(function(u){usersMap[u.nick]=u})}
-  updateBadge();
-  const vRes=await sb.from('videos').select('*').order('id',{ascending:true});
-  if(vRes.data){videos=vRes.data;const l=list();idx=l.length?l.length-1:0}
-  render();
-}
-function list(){return videos.filter(function(v){return(v.category||'shorts')===cat})}
-function currentAuthor(){const l=list();return l.length?l.at(idx).author:''}
-
-async function uploadAvatarFile(file){
-  const path='ava_'+Date.now()+'_'+Math.random().toString(36).slice(2,6)+'.'+(file.name.split('.').pop()||'png');
-  const up=await sb.storage.from('videos').upload(path,file);
-  if(up.error)return'';
-  return sb.storage.from('videos').getPublicUrl(path).data.publicUrl;
-}
-
-async function login(){
-  const n=document.getElementById('nickIn').value.trim(),p=document.getElementById('passIn').value.trim(),err=document.getElementById('nickErr'),btn=document.getElementById('loginBtn'),af=document.getElementById('avaIn').files.item(0);
-  if(!n){err.textContent='Введите никнейм!';err.style.display='block';return}
-  if(!p){err.textContent='Введите пароль!';err.style.display='block';return}
-  if(!sb){err.textContent='Нет связи с Supabase (проверьте интернет)!';err.style.display='block';return}
-  btn.disabled=true;btn.textContent='Проверка...';err.style.display='none';
-
-  try{
-    const check=await sb.from('users').select('*').ilike('nick',n);
-    if(check.error){err.textContent='Ошибка базы: '+check.error.message;err.style.display='block';btn.disabled=false;btn.textContent='Войти / Создать';return}
-    if(check.data&&check.data.length>0){
-      const ex=check.data.at(0);
-      if(!ex.password){await sb.from('users').update({password:p}).eq('nick',ex.nick);ex.password=p}
-      if(ex.password!==p){err.textContent='Неверный пароль для этого ника!';err.style.display='block';btn.disabled=false;btn.textContent='Войти / Создать';return}
-      usersMap[ex.nick]=ex;user=ex.nick;localStorage.setItem('currentUser',user);
-updateBadge();btn.disabled=false;btn.textContent='Войти / Создать';toast('С возвращением, '+user+'!');render();return;
-}
-let avaUrl='';if(af){btn.textContent='Загрузка аватарки...';avaUrl=await uploadAvatarFile(af)}
-const nu={nick:n,password:p,avatar:avaUrl,subscribers:new Array(),bio:'Автор на платформе Шортс'};
-const ins=await sb.from('users').insert(nu);
-if(ins.error){err.textContent='Ошибка создания: '+ins.error.message;err.style.display='block';btn.disabled=false;btn.textContent='Войти / Создать';return}
-usersMap[n]=nu;user=n;localStorage.setItem('currentUser',user);
-updateBadge();btn.disabled=false;btn.textContent='Войти / Создать';toast('Аккаунт создан!');render();
-}catch(e){err.textContent='Сбой: '+e.message;err.style.display='block';btn.disabled=false;btn.textContent='Войти / Создать'}
-}
-function openMyMenu(){if(!user){document.getElementById('nickModal').classList.remove('hidden');return}openProfile(user)}
-function logout(){user='';localStorage.removeItem('currentUser');profUser='';document.getElementById('nickIn').value='';document.getElementById('passIn').value='';document.getElementById('avaIn').value='';document.getElementById('nickErr').style.display='none';document.getElementById('nickModal').classList.remove('hidden')}
-function toggleUp(s){document.getElementById('upModal').classList.toggle('hidden',!s)}
-function upload(){
-const fIn=document.getElementById('vFile'),btn=document.getElementById('pubBtn');
-if(!fIn.files.length)return alert('Выберите видеофайл!');
-const f=fIn.files.item(0);
-if(f.size > 50 * 1024 * 1024) return alert('Файл слишком большой (' + Math.round(f.size/1024/1024) + ' МБ)! В бесплатном облаке максимум 50 МБ. Сожмите видео и попробуйте снова.');
-btn.disabled=true;btn.textContent='Чтение видео...';
-const tmp=el('video');
-tmp.preload='metadata';
-tmp.src=URL.createObjectURL(f);
-let started=false;
-async function startUpload(dur){
-if(started)return;
-started=true;
-btn.textContent='Загрузка в облако...';
-const c=(dur && dur <= 90) ? 'shorts' : 'long';
-const fn=Date.now()+'_'+Math.random().toString(36).slice(2,7)+'.'+(f.name.split('.').pop()||'mp4');
-try{
-const up=await sb.storage.from('videos').upload(fn,f);
-if(up.error){alert('Ошибка хранилища: '+up.error.message);btn.disabled=false;btn.textContent='Опубликовать';return}
-const pubUrl=sb.storage.from('videos').getPublicUrl(fn).data.publicUrl;
-const nv={id:Date.now(),url:pubUrl,author:user,title:document.getElementById('vTitle').value.trim()||f.name,desc:document.getElementById('vDesc').value.trim()||'Описание отсутствует.',category:c,likes:0,liked_by:new Array(),comments:new Array()};
-const ins=await sb.from('videos').insert(nv);
-btn.disabled=false;btn.textContent='Опубликовать';
-if(ins.error){alert('Ошибка базы: '+ins.error.message);return}
-videos.push(nv);profUser='';cat=c;watchLong=false;updateHead();idx=list().length-1;
-fIn.value='';document.getElementById('vTitle').value='';document.getElementById('vDesc').value='';toggleUp(false);render();
-toast(c==='shorts'?'📱 Загружено в Шортс!':'📺 Загружено в Длинные видео!');
-}catch(e){
-alert('Сбой загрузки: '+e.message);
-btn.disabled=false;btn.textContent='Опубликовать';
-}
-}
-tmp.onloadedmetadata=function(){ startUpload(tmp.duration); };
-tmp.onerror=function(){ startUpload(100); };
-setTimeout(function(){ startUpload(100); }, 3000);
-}
-function updateHead(){document.getElementById('hTitle').textContent=cat==='shorts'?'Шортс':'Длинные видео';document.getElementById('modeBtn').textContent=cat==='shorts'?'📺 Длинные видео':'📱 Шортс'}
-function switchCat(){profUser='';cat=cat==='shorts'?'long':'shorts';watchLong=false;updateHead();const l=list();idx=l.length?l.length-1:0;drawer(false);render()}
-function toGrid(){watchLong=false;drawer(false);render()}
-function getSubCount(a){const u=usersMap[a];if(!u||!u.subscribers)return 0;return u.subscribers.filter(function(s){return s!==a}).length}
-function isSubscribedTo(a){const u=usersMap[a];if(!u||!u.subscribers||!user||user===a)return false;return u.subscribers.includes(user)}
-async function subAuthor(a){
-if(!a||!user)return;if(a===user){toast('Нельзя подписаться на себя!');return}
-if(!usersMap[a])usersMap[a]={nick:a,avatar:'',subscribers:new Array(),bio:'Автор на платформе Шортс'};
-const u=usersMap[a];if(!u.subscribers)u.subscribers=new Array();
-u.subscribers=u.subscribers.filter(function(s){return s!==a});
-const i=u.subscribers.indexOf(user);if(i===-1)u.subscribers.push(user);else u.subscribers.splice(i,1);
-render();await sb.from('users').update({subscribers:u.subscribers}).eq('nick',a);
-}
-function openProfile(a){if(!a)return;profUser=a;profTab='all';drawer(false);render()}
-function closeProfile(){profUser='';render()}
-function setProfTab(t){profTab=t;render()}
-async function changeMyAvatar(){
-const inp=el('input');inp.type='file';inp.accept='image/*';
-inp.onchange=async function(){
-const f=inp.files.item(0);if(!f)return;toast('Обновление аватарки...');
-const url=await uploadAvatarFile(f);if(!url)return alert('Ошибка загрузки');
-if(!usersMap[user])usersMap[user]={nick:user,subscribers:new Array()};
-usersMap[user].avatar=url;updateBadge();render();
-await sb.from('users').update({avatar:url}).eq('nick',user);
-toast('Аватарка обновлена!');
-};inp.click();
-}
-async function editMyBio(){
-const next=prompt('Описание канала:',(usersMap[user]&&usersMap[user].bio)||'');if(next===null)return;
-if(!usersMap[user])usersMap[user]={nick:user,subscribers:new Array()};
-usersMap[user].bio=next.trim()||'Автор на платформе Шортс';render();
-await sb.from('users').update({bio:usersMap[user].bio}).eq('nick',user);
-}
-async function changeMyPass(){
-const next=prompt('Введите новый пароль:');if(!next||!next.trim())return;
-await sb.from('users').update({password:next.trim()}).eq('nick',user);
-toast('Пароль изменён!');
-}
-function render(){
-const l=list(),empty=document.getElementById('empty'),box=document.getElementById('box'),grid=document.getElementById('grid'),main=document.getElementById('main'),prof=document.getElementById('profView');
-vid.pause();grid.style.display='none';box.style.display='none';empty.style.display='none';prof.style.display='none';main.classList.remove('scroll');
-if(profUser){
-vid.removeAttribute('src');main.classList.add('scroll');prof.style.display='flex';
-const u=usersMap[profUser]||{nick:profUser,bio:'Автор на платформе Шортс'},pAva=document.getElementById('pAva');pAva.innerHTML='';
-if(u.avatar){const im=el('img');im.src=u.avatar;pAva.appendChild(im)}else{pAva.textContent=profUser.charAt(0).toUpperCase()}
-const uv=videos.filter(function(v){return v.author===profUser});
-document.getElementById('pName').textContent='@'+profUser;
-document.getElementById('pStats').textContent=getSubCount(profUser)+' подписчиков • '+uv.length+' видео';
-document.getElementById('pBio').textContent=u.bio||'Автор на платформе Шортс';
-const pAct=document.getElementById('pActions');pAct.innerHTML='';
-if(profUser===user){
-const b1=el('button','','🖼 Аватар');b1.onclick=changeMyAvatar;
-const b2=el('button','','✏️ Описание');b2.onclick=editMyBio;
-const b3=el('button','','🔑 Пароль');b3.onclick=changeMyPass;
-const b4=el('button','','🚪 Выйти');b4.onclick=logout;
-pAct.append(b1,b2,b3,b4);
-}else{
-const isSub=isSubscribedTo(profUser),sbBtn=el('button',isSub?'sub-btn subbed':'primary',isSub?'Вы подписаны':'Подписаться');
-sbBtn.onclick=function(){subAuthor(profUser)};pAct.appendChild(sbBtn);
-}
-document.getElementById('tabAll').classList.toggle('active',profTab==='all');
-document.getElementById('tabShorts').classList.toggle('active',profTab==='shorts');
-document.getElementById('tabLong').classList.toggle('active',profTab==='long');
-const pGrid=document.getElementById('profGrid');pGrid.innerHTML='';
-const filt=uv.filter(function(v){return profTab==='all'||(v.category||'shorts')===profTab});
-if(!filt.length){pGrid.textContent='В этой вкладке пока нет видео';return}
-filt.forEach(function(v){
-const c=el('div','g-card'),th=el('video','g-thumb');th.src=v.url+'#t=0.5';th.preload='metadata';th.muted=true;
-const bg=el('div','badge-type',(v.category||'shorts')==='shorts'?'Шортс':'Длинное');
-const meta=el('div','g-meta'),inf=el('div');inf.style.flex='1';
-inf.append(el('div','g-title',v.title),el('div','g-auth','❤️ '+v.likes+' • 💬 '+(v.comments||new Array()).length));
-meta.appendChild(inf);c.append(th,bg,meta);
-c.onclick=function(){cat=v.category||'shorts';updateHead();profUser='';watchLong=true;const tl=list();idx=tl.findIndex(function(x){return x.id===v.id});if(idx<0)idx=0;render()};
-pGrid.appendChild(c);
+rawCourses.push({ name: lang.name, items: list });
 });
+let curLang = 0, curNode = 0;
+let progress = JSON.parse(localStorage.getItem("mapProgV2") || "{}");
+const sel = document.getElementById("sel"), ed = document.getElementById("ed"), out = document.getElementById("out"), frame = document.getElementById("frame");
+function isDone(l, n) { return !!(progress[l] && progress[l][n]); }
+function isOpen(l, n) { return n === 0 || isDone(l, n - 1); }
+function drawMapPicture() {
+const wrap = document.getElementById("mapWrap");
+const canvas = document.getElementById("mapCanvas");
+const pinsDiv = document.getElementById("mapPins");
+canvas.width = wrap.clientWidth;
+canvas.height = wrap.clientHeight;
+const ctx = canvas.getContext("2d");
+const th = themes.at(curLang);
+const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+grad.addColorStop(0, th.sky);
+grad.addColorStop(1, th.ground);
+ctx.fillStyle = grad;
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.fillStyle = th.accent;
+for (let i = 0; i < 35; i++) {
+const sx = ((i * 73 + curLang * 41) % 100) / 100 * canvas.width;
+const sy = ((i * 29) % 45) / 100 * canvas.height;
+ctx.beginPath();
+ctx.arc(sx, sy, (i % 2) + 1, 0, Math.PI * 2);
+ctx.fill();
+}
+ctx.fillStyle = th.hill;
+ctx.beginPath();
+ctx.moveTo(0, canvas.height);
+ctx.lineTo(0, canvas.height * 0.55);
+ctx.quadraticCurveTo(canvas.width * 0.25, canvas.height * 0.25, canvas.width * 0.5, canvas.height * 0.6);
+ctx.quadraticCurveTo(canvas.width * 0.78, canvas.height * 0.2, canvas.width, canvas.height * 0.5);
+ctx.lineTo(canvas.width, canvas.height);
+ctx.fill();
+ctx.fillStyle = th.ground;
+ctx.fillRect(0, canvas.height * 0.65, canvas.width, canvas.height * 0.35);
+for (let i = 0; i < points.length - 1; i++) {
+const p1 = points.at(i);
+const p2 = points.at(i + 1);
+const x1 = (p1.x / 100) * canvas.width;
+const y1 = (p1.y / 100) * canvas.height;
+const x2 = (p2.x / 100) * canvas.width;
+const y2 = (p2.y / 100) * canvas.height;
+ctx.beginPath();
+ctx.moveTo(x1, y1);
+ctx.lineTo(x2, y2);
+ctx.lineWidth = 6;
+if (isDone(curLang, i)) {
+ctx.setLineDash(new Array());
+ctx.strokeStyle = "#a6e3a1";
+} else {
+ctx.setLineDash(new Array(8, 8));
+ctx.strokeStyle = "rgba(255,255,255,0.4)";
+}
+ctx.stroke();
+}
+ctx.setLineDash(new Array());
+pinsDiv.innerHTML = "";
+points.forEach((pt, idx) => {
+const done = isDone(curLang, idx);
+const open = isOpen(curLang, idx);
+const pin = document.createElement("div");
+pin.className = "pin " + (done ? "completed" : (open ? "unlocked" : "locked")) + (idx === curNode ? " selected" : "");
+pin.style.left = pt.x + "%";
+pin.style.top = pt.y + "%";
+const numSpan = document.createElement("span");
+numSpan.innerText = idx === 11 ? "👑" : (idx + 1);
+const lblSpan = document.createElement("span");
+lblSpan.className = "pin-label";
+lblSpan.innerText = pt.label;
+pin.appendChild(numSpan);
+pin.appendChild(lblSpan);
+pin.onclick = function() {
+if (!open && !done) {
+out.style.color = "#f9e2af";
+out.innerText = "Этот этап на карте закрыт! Пройди предыдущий кружок по тропинке.";
 return;
 }
-if(!l.length){
-vid.removeAttribute('src');empty.style.display='block';
-document.getElementById('eTitle').textContent=cat==='shorts'?'В разделе «Шортс» пока нет видео':'В разделе «Длинные видео» пока нет роликов';
-document.getElementById('eSub').textContent=cat==='shorts'?'Загрузите ролик короче 1:31':'Загрузите ролик длиннее 1:30';return;
-}
-if(cat==='long'&&!watchLong){
-vid.removeAttribute('src');main.classList.add('scroll');grid.style.display='grid';grid.innerHTML='';
-l.forEach(function(v,i){
-const card=el('div','g-card'),th=el('video','g-thumb');th.src=v.url+'#t=0.5';th.preload='metadata';th.muted=true;
-const meta=el('div','g-meta'),avaEl=makeAva(v.author,'');avaEl.onclick=function(e){e.stopPropagation();openProfile(v.author)};
-const inf=el('div');inf.style.flex='1';
-const ga=el('div','g-auth','@'+v.author+' • ❤️ '+v.likes);ga.onclick=function(e){e.stopPropagation();openProfile(v.author)};
-inf.append(el('div','g-title',v.title),ga);meta.append(avaEl,inf);card.append(th,meta);
-card.onclick=function(){idx=i;watchLong=true;render()};grid.appendChild(card);
+curNode = idx;
+loadTask();
+drawMapPicture();
+};
+pinsDiv.appendChild(pin);
 });
-return;
 }
-box.style.display='block';
-document.getElementById('backBtn').style.display=cat==='long'?'inline-block':'none';
-document.getElementById('prevBtn').style.display=cat==='shorts'?'flex':'none';
-document.getElementById('nextBtn').style.display=cat==='shorts'?'flex':'none';
-if(idx>=l.length)idx=0;const v=l.at(idx);
-if(vid.src!==v.url)vid.src=v.url;vid.volume=document.getElementById('volIn').value;vid.play().catch(function(){});
-const aw=document.getElementById('dAuthWrap');aw.innerHTML='';
-aw.append(makeAva(v.author,''),document.createTextNode('@'+v.author+' ('+getSubCount(v.author)+')'));
-const sbBtn=document.getElementById('subBtn');
-if(v.author===user){sbBtn.style.display='none'}else{sbBtn.style.display='inline-block';const isSub=isSubscribedTo(v.author);sbBtn.textContent=isSub?'Вы подписаны':'Подписаться';sbBtn.classList.toggle('subbed',isSub)}
-document.getElementById('dTitle').textContent=v.title+' ▾';document.getElementById('dDesc').textContent=v.desc;document.getElementById('dDesc').style.display='none';
-document.getElementById('likeBtn').classList.toggle('liked',(v.liked_by||new Array()).includes(user));
-document.getElementById('lCnt').textContent=v.likes;document.getElementById('cCnt').textContent=(v.comments||new Array()).length;renderC();
+window.addEventListener("resize", drawMapPicture);
+function loadTask() {
+const item = rawCourses.at(curLang).items.at(curNode);
+document.getElementById("tTitle").innerText = rawCourses.at(curLang).name + " — Уровень " + (curNode + 1) + " (" + points.at(curNode).label + ")";
+document.getElementById("tInfo").innerText = item.at(0);
+document.getElementById("tTask").innerText = item.at(1);
+ed.value = "";
+out.style.color = "#cdd6f4";
+out.innerText = "Напиши код и нажми «Запустить и Проверить»...";
+frame.style.display = "none";
 }
-function toggleDesc(){const d=document.getElementById('dDesc');d.style.display=d.style.display==='block'?'none':'block'}
-async function like(){const l=list();if(!l.length)return;const v=l.at(idx);if(!v.liked_by)v.liked_by=new Array();const i=v.liked_by.indexOf(user);if(i===-1){v.liked_by.push(user);v.likes++}else{v.liked_by.splice(i,1);v.likes--}render();await sb.from('videos').update({likes:v.likes,liked_by:v.liked_by}).eq('id',v.id)}
-function share(){const l=list();if(!l.length)return;navigator.clipboard.writeText(window.location.href.split('#').at(0)+'#video-'+l.at(idx).id).catch(function(){});toast('🔗 Ссылка скопирована!')}
-function drawer(s){document.getElementById('drawer').style.display=s?'flex':'none'}
-async function addC(){const l=list(),inp=document.getElementById('cIn'),txt=inp.value.trim();if(!l.length||!txt)return;const v=l.at(idx);if(!v.comments)v.comments=new Array();v.comments.push({author:user,text:txt});inp.value='';document.getElementById('cCnt').textContent=v.comments.length;renderC();await sb.from('videos').update({comments:v.comments}).eq('id',v.id)}
-function renderC(){
-const cl=document.getElementById('cList'),l=list();cl.innerHTML='';if(!l.length)return;
-(l.at(idx).comments||new Array()).forEach(function(c){
-const d=el('div','c-item'),av=makeAva(c.author,'');av.style.cursor='pointer';av.onclick=function(){openProfile(c.author)};
-const bt=el('div'),sp=el('span','c-auth','<'+c.author+'>: ');sp.onclick=function(){openProfile(c.author)};
-bt.append(sp,document.createTextNode(c.text));d.append(av,bt);cl.appendChild(d);
-});cl.scrollTop=cl.scrollHeight;
+function changeLang() {
+curLang = parseInt(sel.value);
+curNode = 0;
+drawMapPicture();
+loadTask();
 }
-function step(dir){const l=list();if(l.length>1){idx=(idx+dir+l.length)%l.length;render()}}
-let ty=0,pb=document.getElementById('box'),wl=false;
-pb.addEventListener('touchstart',function(e){ty=e.changedTouches.item(0).screenY},{passive:true});
-pb.addEventListener('touchend',function(e){if(cat!=='shorts')return;const d=ty-e.changedTouches.item(0).screenY;if(Math.abs(d)>45)step(d>0?1:-1)},{passive:true});
-pb.addEventListener('wheel',function(e){if(cat!=='shorts'||wl)return;if(Math.abs(e.deltaY)>20){wl=true;step(e.deltaY>0?1:-1);setTimeout(function(){wl=false},450)}},{passive:true});
+function checkCode() {
+const item = rawCourses.at(curLang).items.at(curNode);
+const code = ed.value.trim();
+const cleanCode = code.replace(/\s+/g, "").replace(/"/g, "'").toLowerCase();
+const cleanHint = item.at(2).replace(/\s+/g, "").replace(/"/g, "'").toLowerCase();
+const altHello = curNode === 0 && (curLang <= 2) && cleanCode.includes("приветмир!");
+frame.style.display = "none";
+if (cleanCode.includes(cleanHint) || altHello) {
+if (!progress[curLang]) progress[curLang] = {};
+progress[curLang][curNode] = true;
+localStorage.setItem("mapProgV2", JSON.stringify(progress));
+out.style.color = "#a6e3a1";
+out.innerText = "Вывод программы:\n" + item.at(3) + "\n\nУРОВЕНЬ ПРОЙДЕН! Открыт следующий кружок на карте!";
+if (curLang === 3) { frame.style.display = "block"; frame.srcdoc = code; }
+if (curNode < 11) {
+curNode++;
+setTimeout(() => { loadTask(); drawMapPicture(); }, 900);
+}
+drawMapPicture();
+} else {
+out.style.color = "#f38ba8";
+out.innerText = "Пока неверно. Проверь синтаксис или нажми «Подсказка»!";
+}
+}
+function showHint() { alert("Подсказка:\n" + rawCourses.at(curLang).items.at(curNode).at(2)); }
+function resetProgress() {
+if (confirm("Сбросить прохождение карты?")) {
+progress = {};
+localStorage.removeItem("mapProgV2");
+curNode = 0;
+drawMapPicture();
+loadTask();
+}
+}
+function toggleGameBox() {
+const p = document.getElementById("gamePanel");
+p.style.display = p.style.display === "block" ? "none" : "block";
+if (p.style.display === "block") runWebGame();
+}
+function runWebGame() { document.getElementById("gameFrame").srcdoc = document.getElementById("gameCode").value; }
+changeLang();
 </script>
 </body>
 </html>

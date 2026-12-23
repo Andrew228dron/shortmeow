@@ -2,334 +2,795 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Карта Приключений Кода</title>
+<title>2D Minecraft 100+ Items & Blocks (Supabase Multiplayer)</title>
+<script src="https://jsdelivr.net"></script>
 <style>
-* { user-select: none; -webkit-user-select: none; }
-textarea { user-select: text; -webkit-user-select: text; }
-
-body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; background: #181825; color: #cdd6f4; }
-.box { max-width: 1100px; margin: auto; }
-.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
-select, .reset-btn, .game-btn { padding: 10px 14px; font-size: 15px; border-radius: 8px; background: #313244; color: #fff; border: 1px solid #585b70; cursor: pointer; }
-.reset-btn { background: #45475a; font-size: 13px; }
-.reset-btn:hover { background: #f38ba8; color: #111; }
-.game-btn { background: #cba6f7; color: #11111b; font-weight: bold; border: none; }
-
-.map-card { background: #24273a; border-radius: 14px; padding: 12px; margin-bottom: 20px; border: 2px solid #363a4f; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
-.map-wrap { position: relative; width: 100%; height: 340px; border-radius: 10px; overflow: hidden; }
-#mapCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
-#mapPins { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; }
-
-.pin { position: absolute; transform: translate(-50%, -50%); width: 42px; height: 42px; border-radius: 50%; font-size: 16px; font-weight: bold; cursor: pointer; border: 3px solid #fff; background: #313244; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.6); transition: 0.2s; }
-.pin:hover { transform: translate(-50%, -50%) scale(1.15); }
-.pin.locked { background: #1e1e2e; border-color: #585b70; color: #6c7086; cursor: not-allowed; }
-.pin.unlocked { background: #f9e2af; color: #11111b; border-color: #fff; animation: pulse 1.5s infinite; }
-.pin.completed { background: #a6e3a1; color: #11111b; border-color: #fff; }
-.pin.selected { outline: 4px solid #f38ba8; transform: translate(-50%, -50%) scale(1.2); }
-.pin-label { position: absolute; top: 48px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: rgba(17, 17, 27, 0.9); padding: 3px 8px; border-radius: 5px; font-size: 11px; color: #fff; pointer-events: none; border: 1px solid rgba(255,255,255,0.15); }
-
-@keyframes pulse {
-  0% { box-shadow: 0 0 0 0 rgba(249, 226, 175, 0.7); }
-  70% { box-shadow: 0 0 0 12px rgba(249, 226, 175, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(249, 226, 175, 0); }
-}
-
-.grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; }
-@media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
-.card { background: #24273a; padding: 20px; border-radius: 12px; border: 1px solid #363a4f; }
-h2, h3 { margin-top: 0; color: #89b4fa; }
-.task { background: #181825; padding: 12px; border-left: 4px solid #a6e3a1; margin-top: 15px; border-radius: 4px; }
-textarea { width: 100%; height: 180px; background: #11111b; color: #a6e3a1; font-family: monospace; font-size: 15px; padding: 12px; box-sizing: border-box; border: 1px solid #45475a; border-radius: 8px; }
-button.act { padding: 10px 16px; font-size: 14px; font-weight: bold; cursor: pointer; border: none; border-radius: 6px; margin-top: 10px; margin-right: 6px; }
-.run { background: #a6e3a1; color: #111; }
-.hint { background: #f9e2af; color: #111; }
-.clr { background: #f38ba8; color: #111; }
-.out { margin-top: 15px; background: #11111b; padding: 15px; border-radius: 8px; min-height: 75px; font-family: monospace; white-space: pre-wrap; border: 1px solid #313244; }
-iframe { width: 100%; height: 120px; background: #fff; border: none; margin-top: 10px; border-radius: 6px; }
-.game-panel { display: none; background: #24273a; border: 2px solid #cba6f7; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
-.game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-#gameFrame { width: 100%; height: 280px; background: #000; border-radius: 8px; margin-top: 0; }
+  * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
+  body { overflow: hidden; background: #000; font-family: 'Segoe UI', Tahoma, sans-serif; color: #fff; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #hud { position: fixed; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; pointer-events: none; z-index: 10; }
+  .box { background: rgba(15,20,30,0.85); border: 2px solid #444; border-radius: 8px; padding: 10px 14px; pointer-events: auto; font-size: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.6); }
+  .box h3 { color: #4CAF50; margin-bottom: 5px; font-size: 13px; text-transform: uppercase; }
+  .key { background: #333; border: 1px solid #666; padding: 1px 5px; border-radius: 4px; color: #FFD54F; font-weight: bold; }
+  input { background: #222; border: 1px solid #555; color: #fff; padding: 4px 7px; border-radius: 4px; font-size: 12px; }
+  button { background: #4CAF50; color: #fff; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 12px; }
+  button:hover { background: #43A047; }
+  button.blue { background: #2196F3; }
+  button.red { background: #E53935; }
+  #stats { position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); display: flex; gap: 18px; background: rgba(0,0,0,0.7); padding: 5px 16px; border-radius: 20px; border: 1px solid #444; font-size: 13px; font-weight: bold; z-index: 10; }
+  #hotbar { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; background: rgba(20,20,20,0.9); padding: 7px; border-radius: 10px; border: 2px solid #555; z-index: 10; }
+  .slot { width: 46px; height: 46px; background: #2a2a2a; border: 2px solid #555; border-radius: 6px; position: relative; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .slot.active { border-color: #FFD54F; transform: translateY(-4px); background: #3d3d3d; }
+  .slot-num { position: absolute; top: 2px; left: 4px; font-size: 9px; color: #aaa; }
+  .slot-cnt { position: absolute; bottom: 2px; right: 4px; font-size: 10px; font-weight: bold; text-shadow: 1px 1px 1px #000; }
+  .slot-ico { width: 22px; height: 22px; border-radius: 3px; }
+  .slot-lbl { font-size: 8px; color: #ccc; margin-top: 2px; max-width: 42px; overflow: hidden; white-space: nowrap; }
+  #modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(20,25,35,0.96); border: 2px solid #666; border-radius: 12px; padding: 18px; width: 680px; max-width: 95vw; max-height: 82vh; overflow-y: auto; z-index: 30; box-shadow: 0 10px 40px rgba(0,0,0,0.9); }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; border-bottom: 1px solid #444; padding-bottom: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; }
+  .card { background: #1a202c; border: 1px solid #333; padding: 8px; border-radius: 6px; display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
+  .card-top { display: flex; align-items: center; gap: 8px; font-weight: bold; }
+  #chat { position: fixed; bottom: 14px; left: 14px; width: 270px; z-index: 10; display: flex; flex-direction: column; gap: 4px; }
+  #chat-log { max-height: 120px; overflow-y: auto; background: rgba(0,0,0,0.55); padding: 6px; border-radius: 6px; font-size: 11px; line-height: 1.4; }
 </style>
 </head>
 <body>
-<div class="box">
-  <div class="top">
-    <h2>Карта Приключений Кода (12 уровней)</h2>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="game-btn" onclick="toggleGameBox()">это кнопка для веб игр</button>
-      <select id="sel" onchange="changeLang()">
-        <option value="0">1. Python (Лесная долина)</option>
-        <option value="1">2. JavaScript (Кибер-город)</option>
-        <option value="2">3. Lua (Остров Roblox)</option>
-        <option value="3">4. HTML (Архипелаг Сайтов)</option>
-        <option value="4">5. C++ (Вулкан Скорости)</option>
-        <option value="5">6. C# (Планета Unity)</option>
-        <option value="6">7. Java (Кофейные горы)</option>
-        <option value="7">8. PHP (Серверный замок)</option>
-        <option value="8">9. Go (Облачный экспресс)</option>
-        <option value="9">10. SQL (Подземелье Данных)</option>
-      </select>
-      <button class="reset-btn" onclick="resetProgress()">Сбросить карту</button>
-    </div>
-  </div>
 
-  <div class="game-panel" id="gamePanel">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 style="color:#cba6f7; margin:0;">Песочница для JavaScript-игр</h3>
-      <button class="clr" style="margin:0; padding:6px 12px;" onclick="toggleGameBox()">Закрыть</button>
-    </div>
-    <div class="game-grid">
-      <div>
-        <textarea id="gameCode" style="height:280px;" spellcheck="false"></textarea>
-        <button class="run" onclick="runWebGame()">Запустить игру</button>
-      </div>
-      <div><iframe id="gameFrame"></iframe></div>
-    </div>
+<div id="hud">
+  <div class="box">
+    <h3>Управление (105 предметов и блоков)</h3>
+    <div><span class="key">A/D</span> Ходить | <span class="key">Space</span> Прыжок | <span class="key">ЛКМ</span> Копать/Бить | <span class="key">ПКМ</span> Ставить/Есть</div>
+    <div style="margin-top:4px;"><span class="key">E</span> Инвентарь, Креатив (все 105 вещей) и Крафт | <span class="key">1-9</span> Слоты | <span class="key">Enter</span> Чат</div>
   </div>
-
-  <div class="map-card">
-    <div class="map-wrap" id="mapWrap">
-      <canvas id="mapCanvas"></canvas>
-      <div id="mapPins"></div>
+  <div class="box" style="width:300px;">
+    <h3>Онлайн (Supabase Realtime)</h3>
+    <div style="display:flex; gap:5px; margin-bottom:5px;">
+      <input type="text" id="nick" value="Игрок" maxlength="12" style="width:120px;">
+      <button class="blue" onclick="setNick()">Ник</button>
+      <button onclick="saveWorld()">Сохранить</button>
     </div>
-  </div>
-
-  <div class="grid">
-    <div class="card">
-      <h3 id="tTitle">Загрузка...</h3>
-      <p id="tInfo"></p>
-      <div class="task"><b>Задание:</b> <span id="tTask"></span></div>
-    </div>
-    <div class="card">
-      <h3>Редактор кода</h3>
-      <textarea id="ed" spellcheck="false"></textarea>
-      <div>
-        <button class="act run" onclick="checkCode()">Запустить и Проверить</button>
-        <button class="act hint" onclick="showHint()">Подсказка</button>
-        <button class="act clr" onclick="ed.value=''; out.innerText='Очищено';">Очистить</button>
-      </div>
-      <div class="out" id="out">Нажми «Запустить и Проверить»...</div>
-      <iframe id="frame" style="display:none"></iframe>
+    <div style="font-size:11px; color:#aaa;">ID комнаты: <code id="my-id" style="color:#69F0AE; user-select:all;">подключение...</code></div>
+    <div style="display:flex; gap:5px; margin-top:5px;">
+      <input type="text" id="join-id" placeholder="ID друга" style="flex:1;">
+      <button onclick="joinPeer()">Войти</button>
     </div>
   </div>
 </div>
 
+<div id="stats">
+  <span id="hp-ui" style="color:#FF5252;">❤ 100/100</span>
+  <span id="food-ui" style="color:#FFA726;">🍗 100/100</span>
+  <span id="time-ui" style="color:#FFD740;">☀ 12:00</span>
+  <span id="tool-ui" style="color:#81C784;">Рука (x1)</span>
+</div>
+
+<div id="hotbar"></div>
+
+<div id="chat">
+  <div id="chat-log"></div>
+  <div style="display:flex; gap:4px;">
+    <input type="text" id="chat-in" placeholder="Enter для чата..." style="flex:1;">
+    <button onclick="sendChat()">OK</button>
+  </div>
+</div>
+
+<div id="modal">
+  <div class="tabs">
+    <button onclick="switchTab('all')">Все 105 предметов (Взять)</button>
+    <button class="blue" onclick="switchTab('craft')">Крафт (Рецепты)</button>
+    <button class="red" style="margin-left:auto;" onclick="toggleModal()">Закрыть [E]</button>
+  </div>
+  <div id="modal-body" class="grid"></div>
+</div>
+
+<canvas id="game"></canvas>
+
 <script>
-document.getElementById("gameCode").value = '<canvas id="c" width="400" height="260"></canvas>\n<scr' + 'ipt>\nconst c=document.getElementById("c"),ctx=c.getContext("2d");let x=180,y=110;\ndocument.addEventListener("keydown",e=>{if(e.key=="ArrowRight")x+=15;if(e.key=="ArrowLeft")x-=15;if(e.key=="ArrowUp")y-=15;if(e.key=="ArrowDown")y+=15;});\nfunction loop(){ctx.fillStyle="#111";ctx.fillRect(0,0,400,260);ctx.fillStyle="#a6e3a1";ctx.fillRect(x,y,30,30);ctx.fillStyle="#fff";ctx.fillText("Двигай квадрат стрелками!",10,20);requestAnimationFrame(loop);}loop();\n</scr' + 'ipt>';
+// ==================== НАСТРОЙКИ SUPABASE ====================
+// Вставьте сюда свои данные из Supabase -> Project Settings -> API
+const SUPABASE_URL = 'ВАШ_PROJECT_URL';
+const SUPABASE_ANON_KEY = 'ВАШ_ANON_KEY';
 
-const points = [
-  { x: 7,  y: 72, label: "Старт" },
-  { x: 15, y: 32, label: "Переменные" },
-  { x: 23, y: 72, label: "Математика" },
-  { x: 31, y: 32, label: "Условия" },
-  { x: 39, y: 72, label: "Босс 1" },
-  { x: 47, y: 32, label: "Циклы" },
-  { x: 55, y: 72, label: "Списки" },
-  { x: 63, y: 32, label: "Функции" },
-  { x: 71, y: 72, label: "Секрет" },
-  { x: 79, y: 32, label: "Логика" },
-  { x: 87, y: 72, label: "Финал" },
-  { x: 94, y: 28, label: "КОРОНА" }
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener('resize', resize); resize();
+
+// ==================== БАЗА ДАННЫХ: 105 БЛОКОВ И ПРЕДМЕТОВ ====================
+const ITEMS = {};
+let nextId = 1;
+function reg(name, type, color, props = {}) {
+  ITEMS[nextId] = { id: nextId, name, type, color, ...props };
+  return nextId++;
+}
+
+// 1-25: Природные блоки и породы
+reg('Трава', 'block', '#4CAF50', { solid: true, hard: 16, top: '#81C784' });
+reg('Земля', 'block', '#795548', { solid: true, hard: 14 });
+reg('Камень', 'block', '#78909C', { solid: true, hard: 32 });
+reg('Булыжник', 'block', '#607D8B', { solid: true, hard: 30 });
+reg('Глубинный сланец', 'block', '#37474F', { solid: true, hard: 48 });
+reg('Гранит', 'block', '#A1887F', { solid: true, hard: 32 });
+reg('Диорит', 'block', '#CFD8DC', { solid: true, hard: 32 });
+reg('Андезит', 'block', '#90A4AE', { solid: true, hard: 32 });
+reg('Песок', 'block', '#FDD835', { solid: true, hard: 12 });
+reg('Красный песок', 'block', '#E65100', { solid: true, hard: 12 });
+reg('Песчаник', 'block', '#FFF176', { solid: true, hard: 24 });
+reg('Гравий', 'block', '#9E9E9E', { solid: true, hard: 14 });
+reg('Глина', 'block', '#B0BEC5', { solid: true, hard: 15 });
+reg('Снег', 'block', '#ECEFF1', { solid: true, hard: 10 });
+reg('Лёд', 'block', '#80DEEA', { solid: true, hard: 14 });
+reg('Плотный лёд', 'block', '#26C6DA', { solid: true, hard: 26 });
+reg('Обсидиан', 'block', '#1A0033', { solid: true, hard: 110, ore: '#6A1B9A' });
+reg('Бедрок', 'block', '#111111', { solid: true, hard: 999999 });
+reg('Незерак', 'block', '#8E2424', { solid: true, hard: 20 });
+reg('Песок душ', 'block', '#4E342E', { solid: true, hard: 14 });
+reg('Эндерняк', 'block', '#FFF9C4', { solid: true, hard: 36 });
+reg('Мох', 'block', '#558B2F', { solid: true, hard: 12 });
+reg('Мицелий', 'block', '#6D4C41', { solid: true, hard: 16, top: '#9575CD' });
+reg('Подзол', 'block', '#5D4037', { solid: true, hard: 16, top: '#D84315' });
+reg('Базальт', 'block', '#263238', { solid: true, hard: 34 });
+
+// 26-37: Руды и драгоценные блоки
+reg('Угольная руда', 'block', '#546E7A', { solid: true, hard: 38, ore: '#212121' });
+reg('Железная руда', 'block', '#607D8B', { solid: true, hard: 46, ore: '#FFCCBC' });
+reg('Медная руда', 'block', '#607D8B', { solid: true, hard: 42, ore: '#FF7043' });
+reg('Золотая руда', 'block', '#607D8B', { solid: true, hard: 52, ore: '#FFD600' });
+reg('Редстоун руда', 'block', '#546E7A', { solid: true, hard: 50, ore: '#D50000' });
+reg('Лазуритовая руда', 'block', '#546E7A', { solid: true, hard: 48, ore: '#2962FF' });
+reg('Изумрудная руда', 'block', '#546E7A', { solid: true, hard: 65, ore: '#00C853' });
+reg('Алмазная руда', 'block', '#546E7A', { solid: true, hard: 72, ore: '#00E5FF' });
+reg('Древние обломки', 'block', '#3E2723', { solid: true, hard: 95, ore: '#8D6E63' });
+reg('Железный блок', 'block', '#ECEFF1', { solid: true, hard: 55 });
+reg('Золотой блок', 'block', '#FFD600', { solid: true, hard: 50 });
+reg('Алмазный блок', 'block', '#00E5FF', { solid: true, hard: 75 });
+
+// 38-55: Дерево, доски и стройматериалы
+reg('Дубовое бревно', 'block', '#6D4C41', { solid: true, hard: 22, stripe: '#4E342E' });
+reg('Берёзовое бревно', 'block', '#F5F5F5', { solid: true, hard: 22, stripe: '#212121' });
+reg('Еловое бревно', 'block', '#3E2723', { solid: true, hard: 22, stripe: '#1B0000' });
+reg('Листва дуба', 'block', '#2E7D32', { solid: true, hard: 8 });
+reg('Листва берёзы', 'block', '#689F38', { solid: true, hard: 8 });
+reg('Листва сакуры', 'block', '#F48FB1', { solid: true, hard: 8 });
+reg('Дубовые доски', 'block', '#D7CCC8', { solid: true, hard: 18, stripe: '#A1887F' });
+reg('Берёзовые доски', 'block', '#FFF9C4', { solid: true, hard: 18, stripe: '#DCE775' });
+reg('Еловые доски', 'block', '#8D6E63', { solid: true, hard: 18, stripe: '#5D4037' });
+reg('Кирпичи', 'block', '#C62828', { solid: true, hard: 40, stripe: '#FFCDD2' });
+reg('Каменные кирпичи', 'block', '#78909C', { solid: true, hard: 38, stripe: '#455A64' });
+reg('Стекло', 'block', '#E0F7FA', { solid: true, hard: 8, alpha: 0.45 });
+reg('Шерсть белая', 'block', '#FAFAFA', { solid: true, hard: 10 });
+reg('Шерсть красная', 'block', '#E53935', { solid: true, hard: 10 });
+reg('Шерсть синяя', 'block', '#1E88E5', { solid: true, hard: 10 });
+reg('Шерсть зелёная', 'block', '#43A047', { solid: true, hard: 10 });
+reg('Шерсть жёлтая', 'block', '#FDD835', { solid: true, hard: 10 });
+reg('Книжная полка', 'block', '#8D6E63', { solid: true, hard: 20, ore: '#E53935' });
+
+// 56-68: Освещение и функциональные блоки
+reg('Факел', 'block', '#FFA000', { solid: false, hard: 4, light: true });
+reg('Светокамень', 'block', '#FFD54F', { solid: true, hard: 14, light: true });
+reg('Морской фонарь', 'block', '#80CBC4', { solid: true, hard: 16, light: true });
+reg('Фонарь', 'block', '#FF8F00', { solid: false, hard: 10, light: true });
+reg('Верстак', 'block', '#A1887F', { solid: true, hard: 22, top: '#5D4037' });
+reg('Печь', 'block', '#616161', { solid: true, hard: 34, ore: '#FF5722' });
+reg('Сундук', 'block', '#8D6E63', { solid: true, hard: 22, ore: '#FFD54F' });
+reg('Динамит (TNT)', 'block', '#D32F2F', { solid: true, hard: 6, stripe: '#FFFFFF', tnt: true });
+reg('Кактус', 'block', '#388E3C', { solid: true, hard: 10, stripe: '#1B5E20' });
+reg('Тыква', 'block', '#EF6C00', { solid: true, hard: 14 });
+reg('Светильник Джека', 'block', '#FF9800', { solid: true, hard: 14, light: true, ore: '#FFF59D' });
+reg('Арбуз (блок)', 'block', '#7CB342', { solid: true, hard: 14, stripe: '#33691E' });
+reg('Лестница', 'block', '#BCAAA4', { solid: false, hard: 10, climb: true });
+
+// 69-83: Инструменты и оружие (Кирки, Мечи, Топоры)
+reg('Деревянная кирка', 'tool', '#A1887F', { speed: 1.8, dmg: 12 });
+reg('Каменная кирка', 'tool', '#90A4AE', { speed: 2.6, dmg: 16 });
+reg('Железная кирка', 'tool', '#ECEFF1', { speed: 3.8, dmg: 20 });
+reg('Золотая кирка', 'tool', '#FFD600', { speed: 5.0, dmg: 15 });
+reg('Алмазная кирка', 'tool', '#00E5FF', { speed: 6.5, dmg: 26 });
+reg('Незеритовая кирка', 'tool', '#4A148C', { speed: 9.0, dmg: 32 });
+reg('Деревянный меч', 'tool', '#8D6E63', { speed: 1.2, dmg: 18 });
+reg('Каменный меч', 'tool', '#78909C', { speed: 1.2, dmg: 25 });
+reg('Железный меч', 'tool', '#CFD8DC', { speed: 1.2, dmg: 34 });
+reg('Алмазный меч', 'tool', '#00B8D4', { speed: 1.2, dmg: 45 });
+reg('Незеритовый меч', 'tool', '#311B92', { speed: 1.2, dmg: 60 });
+reg('Деревянный топор', 'tool', '#A1887F', { speed: 2.0, dmg: 20 });
+reg('Железный топор', 'tool', '#ECEFF1', { speed: 3.5, dmg: 30 });
+reg('Алмазный топор', 'tool', '#00E5FF', { speed: 5.5, dmg: 40 });
+reg('Лук', 'tool', '#6D4C41', { speed: 1.0, dmg: 28 });
+
+// 84-95: Еда и зелья
+reg('Яблоко', 'food', '#E53935', { heal: 15, food: 20 });
+reg('Золотое яблоко', 'food', '#FFD600', { heal: 60, food: 50 });
+reg('Хлеб', 'food', '#D4A373', { heal: 18, food: 30 });
+reg('Жареная говядина', 'food', '#6D4C41', { heal: 28, food: 45 });
+reg('Жареная свинина', 'food', '#D87A61', { heal: 28, food: 45 });
+reg('Золотая морковь', 'food', '#FFA000', { heal: 35, food: 55 });
+reg('Ломтик арбуза', 'food', '#FF5252', { heal: 10, food: 15 });
+reg('Печенье', 'food', '#A1887F', { heal: 8, food: 12 });
+reg('Тыквенный пирог', 'food', '#E65100', { heal: 25, food: 40 });
+reg('Сладкие ягоды', 'food', '#C2185B', { heal: 8, food: 12 });
+reg('Зелье лечения', 'food', '#F44336', { heal: 50, food: 5 });
+reg('Зелье силы', 'food', '#FF6F00', { heal: 20, food: 10 });
+
+// 96-105: Ресурсы и материалы для крафта
+reg('Палка', 'mat', '#8D6E63', {});
+reg('Уголь', 'mat', '#212121', {});
+reg('Железный слиток', 'mat', '#ECEFF1', {});
+reg('Золотой слиток', 'mat', '#FFD600', {});
+reg('Медный слиток', 'mat', '#FF7043', {});
+reg('Алмаз', 'mat', '#00E5FF', {});
+reg('Изумруд', 'mat', '#00C853', {});
+reg('Лазурит', 'mat', '#2962FF', {});
+reg('Редстоун пыль', 'mat', '#D50000', {});
+reg('Незеритовый слиток', 'mat', '#4A148C', {});
+
+const RECIPES = [
+  { out: 44, cnt: 4, cost: { 38: 1 } },
+  { out: 96, cnt: 4, cost: { 44: 2 } },
+  { out: 56, cnt: 4, cost: { 96: 1, 26: 1 } },
+  { out: 69, cnt: 1, cost: { 44: 3, 96: 2 } },
+  { out: 70, cnt: 1, cost: { 3: 3, 96: 2 } },
+  { out: 71, cnt: 1, cost: { 27: 3, 96: 2 } },
+  { out: 73, cnt: 1, cost: { 33: 3, 96: 2 } },
+  { out: 77, cnt: 1, cost: { 27: 2, 96: 1 } },
+  { out: 78, cnt: 1, cost: { 33: 2, 96: 1 } },
+  { out: 47, cnt: 4, cost: { 13: 4 } },
+  { out: 49, cnt: 4, cost: { 9: 4 } },
+  { out: 63, cnt: 1, cost: { 9: 4, 26: 2 } },
+  { out: 85, cnt: 1, cost: { 84: 1, 29: 4 } }
 ];
 
-const themes = [
-  { sky: "#1b4332", ground: "#2d6a4f", hill: "#40916c", accent: "#95d5b2" },
-  { sky: "#10002b", ground: "#240046", hill: "#3c096c", accent: "#e0aaff" },
-  { sky: "#03045e", ground: "#0077b6", hill: "#00b4d8", accent: "#90e0ef" },
-  { sky: "#370617", ground: "#6a040f", hill: "#9d0208", accent: "#faa307" },
-  { sky: "#2b2d42", ground: "#8d99ae", hill: "#ef233c", accent: "#edf2f4" },
-  { sky: "#1d3557", ground: "#457b9d", hill: "#a8dadc", accent: "#f1faee" },
-  { sky: "#3d2c2e", ground: "#6f4e37", hill: "#a67b5b", accent: "#ecb176" },
-  { sky: "#231942", ground: "#5e548e", hill: "#9f86c0", accent: "#be95c4" },
-  { sky: "#003049", ground: "#669bbc", hill: "#fdf0d5", accent: "#c1121f" },
-  { sky: "#14213d", ground: "#fca311", hill: "#e5e5e5", accent: "#ffffff" }
-];
+// ==================== МИР И ИГРОК ====================
+const TILE = 32, W = 180, H = 70, GRAV = 0.52;
+let world = [], mobs = [], particles = [], remote = {};
+let worldTime = 600, mining = { x: -1, y: -1, p: 0 };
+let mouse = { x: 0, y: 0, down: false, btn: 0 }, keys = {};
 
-const rawCourses = [
-  {
-    name: "Python",
-    items: [
-      ["Вывод текста: print('Hello world!')", "Выведи: Hello world! или Привет мир!", "print('Hello world!')", "Hello world!"],
-      ["Переменная: hp = 100 и print(hp)", "Создай hp = 100 и выведи print(hp)", "hp = 100\nprint(hp)", "100"],
-      ["Сложение: print(25 + 15)", "Выведи сумму 25 + 15", "print(25 + 15)", "40"],
-      ["Условие: if 10 > 5:\n    print('Да')", "Если 10 > 5, выведи Да", "if 10 > 5:\n    print('Да')", "Да"],
-      ["Склейка: name = 'Hero'\nprint('Привет ' + name)", "Создай name = 'Hero' и выведи Привет Hero", "name = 'Hero'\nprint('Привет ' + name)", "Привет Hero"],
-      ["Цикл for: for i in range(3):\n    print(i)", "Запусти цикл for i in range(3): с print(i)", "for i in range(3):\n    print(i)", "0\n1\n2"],
-      ["Список: items = ['меч', 'щит']\nprint(items[0])", "Выведи первый элемент списка items", "items = ['меч', 'щит']\nprint(items[0])", "меч"],
-      ["Функция: def hi():\n    print('Йо!')\nhi()", "Создай функцию hi() и вызови её", "def hi():\n    print('Йо!')\nhi()", "Йо!"],
-      ["Цикл while: x = 3\nwhile x > 0:\n    print(x)\n    x -= 1", "Напиши цикл while x > 0:", "x = 3\nwhile x > 0:\n    print(x)\n    x -= 1", "3\n2\n1"],
-      ["Длина слова: print(len('Python'))", "Выведи длину слова 'Python' через len()", "print(len('Python'))", "6"],
-      ["Словарь: d = {'lvl': 99}\nprint(d['lvl'])", "Создай словарь d = {'lvl': 99} и выведи lvl", "d = {'lvl': 99}\nprint(d['lvl'])", "99"],
-["КОРОНА PYTHON: def win():\n    return 'Победа!'\nprint(win())", "Создай функцию win() с return 'Победа!' и выведи", "def win():\n    return 'Победа!'\nprint(win())", "Победа!"]
-]
-}
-];
-const otherData = [
-{ name: "JavaScript", base: "console.log('Hello world!')", out: "Hello world!" },
-{ name: "Lua (Roblox)", base: "print('Hello world!')", out: "Hello world!" },
-{ name: "HTML", base: "\x3Ch1\x3EПривет мир!\x3C/h1\x3E", out: "Привет мир!" },
-{ name: "C++", base: 'std::cout << "Hello world!";', out: "Hello world!" },
-{ name: "C# (Unity)", base: 'Console.WriteLine("Hello world!");', out: "Hello world!" },
-{ name: "Java", base: 'System.out.println("Hello world!");', out: "Hello world!" },
-{ name: "PHP", base: 'echo "Hello world!";', out: "Hello world!" },
-{ name: "Go", base: 'fmt.Println("Hello world!")', out: "Hello world!" },
-{ name: "SQL", base: 'SELECT * FROM players;', out: "ID | Ник\n1 | OneSmile" }
-];
-otherData.forEach(lang => {
-const list = new Array();
-for (let i = 0; i < 12; i++) {
-list.push([
-"Этап " + (i + 1) + " на карте " + lang.name + ". Повтори команду или нажми Подсказку.",
-"Уровень " + (i + 1) + ": введи " + lang.base,
-lang.base,
-lang.out
-]);
-}
-rawCourses.push({ name: lang.name, items: list });
-});
-let curLang = 0, curNode = 0;
-let progress = JSON.parse(localStorage.getItem("mapProgV2") || "{}");
-const sel = document.getElementById("sel"), ed = document.getElementById("ed"), out = document.getElementById("out"), frame = document.getElementById("frame");
-function isDone(l, n) { return !!(progress[l] && progress[l][n]); }
-function isOpen(l, n) { return n === 0 || isDone(l, n - 1); }
-function drawMapPicture() {
-const wrap = document.getElementById("mapWrap");
-const canvas = document.getElementById("mapCanvas");
-const pinsDiv = document.getElementById("mapPins");
-canvas.width = wrap.clientWidth;
-canvas.height = wrap.clientHeight;
-const ctx = canvas.getContext("2d");
-const th = themes.at(curLang);
-const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-grad.addColorStop(0, th.sky);
-grad.addColorStop(1, th.ground);
-ctx.fillStyle = grad;
-ctx.fillRect(0, 0, canvas.width, canvas.height);
-ctx.fillStyle = th.accent;
-for (let i = 0; i < 35; i++) {
-const sx = ((i * 73 + curLang * 41) % 100) / 100 * canvas.width;
-const sy = ((i * 29) % 45) / 100 * canvas.height;
-ctx.beginPath();
-ctx.arc(sx, sy, (i % 2) + 1, 0, Math.PI * 2);
-ctx.fill();
-}
-ctx.fillStyle = th.hill;
-ctx.beginPath();
-ctx.moveTo(0, canvas.height);
-ctx.lineTo(0, canvas.height * 0.55);
-ctx.quadraticCurveTo(canvas.width * 0.25, canvas.height * 0.25, canvas.width * 0.5, canvas.height * 0.6);
-ctx.quadraticCurveTo(canvas.width * 0.78, canvas.height * 0.2, canvas.width, canvas.height * 0.5);
-ctx.lineTo(canvas.width, canvas.height);
-ctx.fill();
-ctx.fillStyle = th.ground;
-ctx.fillRect(0, canvas.height * 0.65, canvas.width, canvas.height * 0.35);
-for (let i = 0; i < points.length - 1; i++) {
-const p1 = points.at(i);
-const p2 = points.at(i + 1);
-const x1 = (p1.x / 100) * canvas.width;
-const y1 = (p1.y / 100) * canvas.height;
-const x2 = (p2.x / 100) * canvas.width;
-const y2 = (p2.y / 100) * canvas.height;
-ctx.beginPath();
-ctx.moveTo(x1, y1);
-ctx.lineTo(x2, y2);
-ctx.lineWidth = 6;
-if (isDone(curLang, i)) {
-ctx.setLineDash(new Array());
-ctx.strokeStyle = "#a6e3a1";
-} else {
-ctx.setLineDash(new Array(8, 8));
-ctx.strokeStyle = "rgba(255,255,255,0.4)";
-}
-ctx.stroke();
-}
-ctx.setLineDash(new Array());
-pinsDiv.innerHTML = "";
-points.forEach((pt, idx) => {
-const done = isDone(curLang, idx);
-const open = isOpen(curLang, idx);
-const pin = document.createElement("div");
-pin.className = "pin " + (done ? "completed" : (open ? "unlocked" : "locked")) + (idx === curNode ? " selected" : "");
-pin.style.left = pt.x + "%";
-pin.style.top = pt.y + "%";
-const numSpan = document.createElement("span");
-numSpan.innerText = idx === 11 ? "👑" : (idx + 1);
-const lblSpan = document.createElement("span");
-lblSpan.className = "pin-label";
-lblSpan.innerText = pt.label;
-pin.appendChild(numSpan);
-pin.appendChild(lblSpan);
-pin.onclick = function() {
-if (!open && !done) {
-out.style.color = "#f9e2af";
-out.innerText = "Этот этап на карте закрыт! Пройди предыдущий кружок по тропинке.";
-return;
-}
-curNode = idx;
-loadTask();
-drawMapPicture();
+const me = {
+  id: 'p_' + Math.random().toString(36).slice(2, 8),
+  nick: 'Игрок_' + Math.floor(Math.random() * 900 + 100),
+  x: 90 * TILE, y: 10 * TILE, vx: 0, vy: 0, w: 22, h: 46,
+  grounded: false, dir: 1, walk: 0, swing: 0,
+  hp: 100, food: 100, color: `hsl(${Math.random() * 360}, 75%, 52%)`,
+  inv: [
+    { id: 71, cnt: 1 }, { id: 78, cnt: 1 }, { id: 1, cnt: 32 },
+    { id: 44, cnt: 32 }, { id: 56, cnt: 16 }, { id: 85, cnt: 5 },
+    { id: 63, cnt: 3 }, { id: 49, cnt: 16 }, { id: 3, cnt: 32 }
+  ],
+  slot: 0
 };
-pinsDiv.appendChild(pin);
+document.getElementById('nick').value = me.nick;
+
+function genWorld() {
+  const saved = localStorage.getItem('mc2d_105_save');
+  if (saved) {
+    try {
+      const data = JSON.parse(saved);
+      world = data.world; me.inv = data.inv; me.x = data.x; me.y = data.y;
+      logChat('Система', 'Загружен сохранённый мир!');
+      return;
+    } catch(e) {}
+  }
+  world = Array.from({ length: H }, () => Array(W).fill(0));
+  let sy = 24;
+  for (let x = 0; x < W; x++) {
+    sy += Math.round((Math.sin(x * 0.14) + Math.cos(x * 0.06)) * 0.8);
+    sy = Math.max(15, Math.min(32, sy));
+    const biome = x < 55 ? 'snow' : (x > 125 ? 'desert' : 'forest');
+    for (let y = sy; y < H; y++) {
+      if (y === H - 1) world[y][x] = 18;
+      else if (y === sy) world[y][x] = biome === 'desert' ? 9 : (biome === 'snow' ? 14 : 1);
+      else if (y < sy + 4) world[y][x] = biome === 'desert' ? 11 : 2;
+      else {
+        const cave = Math.sin(x * 0.24) * Math.cos(y * 0.24) + Math.sin((x + y) * 0.11);
+        if (cave > 1.15 && y > sy + 6) world[y][x] = 0;
+        else {
+          const r = Math.random();
+          if (y > 58 && r < 0.01) world[y][x] = 34;
+          else if (y > 50 && r < 0.02) world[y][x] = 33;
+          else if (y > 46 && r < 0.02) world[y][x] = 32;
+          else if (y > 40 && r < 0.03) world[y][x] = 30;
+          else if (y > 35 && r < 0.04) world[y][x] = 29;
+          else if (y > 30 && r < 0.05) world[y][x] = 27;
+          else if (r < 0.07) world[y][x] = 26;
+          else world[y][x] = y > 45 ? 5 : 3;
+        }
+      }
+    }
+    if (biome === 'forest' && x % 7 === 0 && Math.random() > 0.2) {
+      for (let h = 1; h <= 4; h++) if (sy - h > 1) world[sy - h][x] = 38;
+      for (let lx = x - 2; lx <= x + 2; lx++)
+        for (let ly = sy - 6; ly <= sy - 4; ly++)
+          if (world[ly] && world[ly][lx] === 0) world[ly][lx] = 41;
+    } else if (biome === 'desert' && x % 9 === 0 && Math.random() > 0.3) {
+      for (let h = 1; h <= 3; h++) if (sy - h > 1) world[sy - h][x] = 64;
+    }
+  }
+  for (let y = 0; y < H; y++) if (world[y][90] !== 0) { me.y = (y - 2) * TILE; break; }
+}
+genWorld();
+
+function saveWorld() {
+  localStorage.setItem('mc2d_105_save', JSON.stringify({ world, inv: me.inv, x: me.x, y: me.y }));
+  logChat('Система', 'Мир и инвентарь сохранены в браузере!');
+}
+
+// ==================== ЧАТ И SUPABASE МУЛЬТИПЛЕЕР ====================
+function logChat(author, text, color = '#fff') {
+  const log = document.getElementById('chat-log');
+  const div = document.createElement('div');
+  div.innerHTML = `<b style="color:#69F0AE">${author}:</b> <span style="color:${color}">${text}</span>`;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function sendChat() {
+  const inp = document.getElementById('chat-in');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = '';
+  logChat(me.nick, txt);
+  if (roomChannel) {
+    roomChannel.send({ type: 'broadcast', event: 'chat', payload: { nick: me.nick, txt } });
+  }
+}
+
+function setNick() {
+  const val = document.getElementById('nick').value.trim();
+  if (val) {
+    me.nick = val;
+    logChat('Система', 'Ваш ник: ' + me.nick);
+  }
+}
+
+async function setBlock(gx, gy, id, sync = true) {
+  if (gy < 0 || gy >= H || gx < 0 || gx >= W) return;
+  world[gy][gx] = id;
+  if (sync && roomChannel) {
+    roomChannel.send({ type: 'broadcast', event: 'block', payload: { gx, gy, id } });
+    // Сохраняем обновлённый мир в таблицу Supabase
+    if (sb && currentRoomId) {
+      sb.from('rooms').upsert({ id: currentRoomId, world, world_time: worldTime }).then();
+    }
+  }
+}
+
+async function joinPeer() {
+  const roomId = document.getElementById('join-id').value.trim();
+  if (!roomId) { logChat('Ошибка', 'Введите код комнаты!', '#FF5252'); return; }
+  if (!sb) { logChat('Ошибка', 'Вставьте SUPABASE_URL и ANON_KEY!', '#FF5252'); return; }
+
+  if (roomChannel) sb.removeChannel(roomChannel);
+  remote = {};
+  currentRoomId = roomId;
+
+  // 1. Проверяем, есть ли уже такая комната в базе Supabase
+  const { data } = await sb.from('rooms').select('*').eq('id', roomId).single();
+  if (data && data.world) {
+    world = data.world;
+    worldTime = data.world_time || 600;
+    logChat('База данных', 'Мир комнаты загружен с сервера!', '#69F0AE');
+  } else {
+    // Если комнаты нет — создаём новую запись в таблице с вашим миром
+    await sb.from('rooms').insert({ id: roomId, world, world_time: worldTime });
+    logChat('База данных', 'Создана новая комната на сервере!', '#69F0AE');
+  }
+
+  // 2. Подключаемся к Realtime-каналу для мгновенного движения и чата
+  roomChannel = sb.channel('mc2d_room_' + roomId, {
+    config: { presence: { key: me.id }, broadcast: { self: false } }
+  });
+
+  roomChannel.on('presence', { event: 'sync' }, () => {
+    const state = roomChannel.presenceState();
+    for (const id in remote) {
+      if (!state[id]) {
+        logChat('Сервер', `${remote[id].nick} вышел из игры`, '#aaa');
+        delete remote[id];
+      }
+    }
+    for (const id in state) {
+      if (id !== me.id && !remote[id]) {
+        const info = state[id][0];
+        remote[id] = {
+          id, nick: info.nick || 'Игрок', x: info.x || me.x, y: info.y || me.y,
+          w: 22, h: 46, dir: 1, walk: 0, swing: 0, color: info.color || '#2196F3'
+        };
+        logChat('Сервер', `${remote[id].nick} зашёл в комнату!`, '#69F0AE');
+      }
+    }
+  });
+
+  roomChannel.on('broadcast', { event: 'move' }, ({ payload }) => {
+    if (!remote[payload.id]) remote[payload.id] = { ...payload, w: 22, h: 46 };
+    else Object.assign(remote[payload.id], payload);
+  });
+
+  roomChannel.on('broadcast', { event: 'block' }, ({ payload }) => {
+    setBlock(payload.gx, payload.gy, payload.id, false);
+  });
+
+  roomChannel.on('broadcast', { event: 'chat' }, ({ payload }) => {
+    logChat(payload.nick, payload.txt);
+  });
+
+  roomChannel.subscribe(async (status) => {
+    if (status === 'SUBSCRIBED') {
+      document.getElementById('my-id').textContent = roomId;
+      logChat('Сервер', 'Вы вошли в комнату: ' + roomId, '#69F0AE');
+      await roomChannel.track({ nick: me.nick, x: me.x, y: me.y, color: me.color });
+    }
+  });
+}
+let lastNetSync = 0;
+function syncNetwork() {
+    if (status === 'SUBSCRIBED') {
+      document.getElementById('my-id').textContent = roomId;
+      logChat('Сервер', 'Вы вошли в комнату: ' + roomId, '#69F0AE');
+      await roomChannel.track({ nick: me.nick, x: me.x, y: me.y, color: me.color });
+    }
+  });
+}
+
+let lastNetSync = 0;
+function syncNetwork() {
+  if (!roomChannel || Date.now() - lastNetSync < 45) return;
+  lastNetSync = Date.now();
+  roomChannel.send({
+    type: 'broadcast',
+    event: 'move',
+    payload: {
+      id: me.id, nick: me.nick, x: me.x, y: me.y,
+      dir: me.dir, walk: me.walk, swing: me.swing, color: me.color
+    }
+  });
+}
+
+// ==================== ИНВЕНТАРЬ И МОДАЛЬНОЕ ОКНО ====================
+function addItem(id, cnt = 1) {
+  const item = ITEMS[id];
+  if (!item) return;
+  if (item.type !== 'tool') {
+    let s = me.inv.find(x => x && x.id === id);
+    if (s) { s.cnt += cnt; renderHotbar(); return; }
+  }
+  let empty = me.inv.findIndex(x => !x || x.cnt <= 0);
+  if (empty !== -1) me.inv[empty] = { id, cnt };
+  renderHotbar();
+}
+
+function renderHotbar() {
+  const hb = document.getElementById('hotbar');
+  hb.innerHTML = '';
+  for (let i = 0; i < 9; i++) {
+    const s = me.inv[i];
+    const it = s && s.cnt > 0 ? ITEMS[s.id] : null;
+    const div = document.createElement('div');
+    div.className = 'slot' + (i === me.slot ? ' active' : '');
+    div.onclick = () => { me.slot = i; renderHotbar(); };
+    div.innerHTML = `
+      <span class="slot-num">${i + 1}</span>
+      ${it ? `<div class="slot-ico" style="background:${it.color}; border:${it.ore ? '2px solid ' + it.ore : 'none'}"></div>
+              <span class="slot-lbl">${it.name}</span>
+              <span class="slot-cnt">${s.cnt > 1 ? s.cnt : ''}</span>` : ''}
+    `;
+    hb.appendChild(div);
+  }
+  const held = me.inv[me.slot] && me.inv[me.slot].cnt > 0 ? ITEMS[me.inv[me.slot].id] : null;
+  document.getElementById('tool-ui').textContent = held ? `${held.name} (x${held.speed || 1})` : 'Рука (x1)';
+}
+renderHotbar();
+
+let currentTab = 'all';
+function toggleModal() {
+  const m = document.getElementById('modal');
+  m.style.display = m.style.display === 'block' ? 'none' : 'block';
+  if (m.style.display === 'block') switchTab(currentTab);
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  const body = document.getElementById('modal-body');
+  body.innerHTML = '';
+  if (tab === 'all') {
+    Object.values(ITEMS).forEach(it => {
+      const c = document.createElement('div');
+      c.className = 'card';
+      c.innerHTML = `
+        <div class="card-top">
+          <div style="width:18px;height:18px;background:${it.color};border-radius:3px;flex-shrink:0;"></div>
+          <span>#${it.id} ${it.name}</span>
+        </div>
+        <button onclick="me.inv[me.slot]={id:${it.id},cnt:${it.type==='tool'?1:64}};renderHotbar();">Взять в слот</button>
+      `;
+      body.appendChild(c);
+    });
+  } else {
+    RECIPES.forEach((r, idx) => {
+      const outIt = ITEMS[r.out];
+      const costTxt = Object.entries(r.cost).map(([k, v]) => `${ITEMS[k].name} x${v}`).join(', ');
+      const c = document.createElement('div');
+      c.className = 'card';
+      c.innerHTML = `
+        <div class="card-top">
+          <div style="width:18px;height:18px;background:${outIt.color};border-radius:3px;"></div>
+          <span>${outIt.name} (x${r.cnt})</span>
+        </div>
+        <div style="color:#aaa;">Нужно: ${costTxt}</div>
+        <button class="blue" onclick="doCraft(${idx})">Скрафтить</button>
+      `;
+      body.appendChild(c);
+    });
+  }
+}
+
+function doCraft(idx) {
+  const r = RECIPES[idx];
+  for (const [id, qty] of Object.entries(r.cost)) {
+    const s = me.inv.find(x => x && x.id == id);
+    if (!s || s.cnt < qty) { logChat('Крафт', 'Не хватает ресурсов!', '#FF5252'); return; }
+  }
+  for (const [id, qty] of Object.entries(r.cost)) {
+    const s = me.inv.find(x => x && x.id == id);
+    s.cnt -= qty;
+  }
+  addItem(r.out, r.cnt);
+  renderHotbar();
+  logChat('Крафт', `Создано: ${ITEMS[r.out].name} x${r.cnt}`, '#81C784');
+}
+
+// ==================== УПРАВЛЕНИЕ И ФИЗИКА ====================
+window.addEventListener('keydown', e => {
+  if (document.activeElement.tagName === 'INPUT') {
+    if (e.key === 'Enter') { sendChat(); document.activeElement.blur(); }
+    return;
+  }
+  if (e.key === 'Enter') { document.getElementById('chat-in').focus(); return; }
+  if (e.code === 'KeyE') { toggleModal(); return; }
+  if (e.key >= '1' && e.key <= '9') { me.slot = Number(e.key) - 1; renderHotbar(); }
+  keys[e.code] = true;
 });
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+canvas.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+canvas.addEventListener('mousedown', e => { mouse.down = true; mouse.btn = e.button; handleRightClick(); });
+window.addEventListener('mouseup', () => { mouse.down = false; mining.p = 0; });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+function getCam() {
+  return {
+    x: Math.max(0, Math.min(W * TILE - canvas.width, me.x + me.w / 2 - canvas.width / 2)),
+    y: Math.max(0, Math.min(H * TILE - canvas.height, me.y + me.h / 2 - canvas.height / 2))
+  };
 }
-window.addEventListener("resize", drawMapPicture);
-function loadTask() {
-const item = rawCourses.at(curLang).items.at(curNode);
-document.getElementById("tTitle").innerText = rawCourses.at(curLang).name + " — Уровень " + (curNode + 1) + " (" + points.at(curNode).label + ")";
-document.getElementById("tInfo").innerText = item.at(0);
-document.getElementById("tTask").innerText = item.at(1);
-ed.value = "";
-out.style.color = "#cdd6f4";
-out.innerText = "Напиши код и нажми «Запустить и Проверить»...";
-frame.style.display = "none";
+
+function handleRightClick() {
+  if (!mouse.down || mouse.btn !== 2) return;
+  const s = me.inv[me.slot];
+  if (!s || s.cnt <= 0) return;
+  const it = ITEMS[s.id];
+  if (!it) return;
+
+  // Еда
+  if (it.type === 'food') {
+    me.hp = Math.min(100, me.hp + (it.heal || 0));
+    me.food = Math.min(100, me.food + (it.food || 0));
+    s.cnt--;
+    renderHotbar();
+    return;
+  }
+
+  // Установка блока
+  if (it.type === 'block') {
+    const cam = getCam();
+    const gx = Math.floor((mouse.x + cam.x) / TILE);
+    const gy = Math.floor((mouse.y + cam.y) / TILE);
+    if (gx >= 0 && gx < W && gy >= 0 && gy < H && world[gy][gx] === 0) {
+      const dist = Math.hypot((gx + 0.5) * TILE - (me.x + me.w / 2), (gy + 0.5) * TILE - (me.y + me.h / 2));
+      if (dist < TILE * 5.5) {
+        const overlap = me.x < (gx + 1) * TILE && me.x + me.w > gx * TILE && me.y < (gy + 1) * TILE && me.y + me.h > gy * TILE;
+        if (!overlap || !it.solid) {
+          setBlock(gx, gy, it.id, true);
+          s.cnt--;
+          me.swing = 1;
+          renderHotbar();
+        }
+      }
+    }
+  }
 }
-function changeLang() {
-curLang = parseInt(sel.value);
-curNode = 0;
-drawMapPicture();
-loadTask();
+
+function solidAt(px, py) {
+  const gx = Math.floor(px / TILE), gy = Math.floor(py / TILE);
+  if (gx < 0 || gx >= W || gy < 0 || gy >= H) return true;
+  const id = world[gy][gx];
+  return id !== 0 && ITEMS[id] && ITEMS[id].solid;
 }
-function checkCode() {
-const item = rawCourses.at(curLang).items.at(curNode);
-const code = ed.value.trim();
-const cleanCode = code.replace(/\s+/g, "").replace(/"/g, "'").toLowerCase();
-const cleanHint = item.at(2).replace(/\s+/g, "").replace(/"/g, "'").toLowerCase();
-const altHello = curNode === 0 && (curLang <= 2) && cleanCode.includes("приветмир!");
-frame.style.display = "none";
-if (cleanCode.includes(cleanHint) || altHello) {
-if (!progress[curLang]) progress[curLang] = {};
-progress[curLang][curNode] = true;
-localStorage.setItem("mapProgV2", JSON.stringify(progress));
-out.style.color = "#a6e3a1";
-out.innerText = "Вывод программы:\n" + item.at(3) + "\n\nУРОВЕНЬ ПРОЙДЕН! Открыт следующий кружок на карте!";
-if (curLang === 3) { frame.style.display = "block"; frame.srcdoc = code; }
-if (curNode < 11) {
-curNode++;
-setTimeout(() => { loadTask(); drawMapPicture(); }, 900);
+
+function explodeTNT(gx, gy) {
+  setBlock(gx, gy, 0, true);
+  for (let dy = -3; dy <= 3; dy++) {
+    for (let dx = -3; dx <= 3; dx++) {
+      if (dx * dx + dy * dy <= 10) {
+        const tx = gx + dx, ty = gy + dy;
+        if (tx >= 0 && tx < W && ty >= 0 && ty < H && world[ty][tx] !== 18) {
+          if (world[ty][tx] !== 0) {
+            particles.push({ x: tx * TILE + 16, y: ty * TILE + 16, vx: (Math.random() - 0.5) * 6, vy: -Math.random() * 5, c: '#FF5722', life: 25 });
+            setBlock(tx, ty, 0, true);
+          }
+        }
+      }
+    }
+  }
 }
-drawMapPicture();
-} else {
-out.style.color = "#f38ba8";
-out.innerText = "Пока неверно. Проверь синтаксис или нажми «Подсказка»!";
+
+function update() {
+  worldTime = (worldTime + 0.08) % 1440;
+  const hrs = String(Math.floor(worldTime / 60)).padStart(2, '0');
+  const mins = String(Math.floor(worldTime % 60)).padStart(2, '0');
+  const isDay = worldTime >= 360 && worldTime <= 1080;
+  document.getElementById('time-ui').textContent = `${isDay ? '☀' : '🌙'} ${hrs}:${mins}`;
+  document.getElementById('hp-ui').textContent = `❤ ${Math.ceil(me.hp)}/100`;
+  document.getElementById('food-ui').textContent = `🍗 ${Math.ceil(me.food)}/100`;
+
+  // Движение
+  let move = 0;
+  if (keys['KeyA'] || keys['ArrowLeft']) { move -= 1; me.dir = -1; }
+  if (keys['KeyD'] || keys['ArrowRight']) { move += 1; me.dir = 1; }
+  me.vx = move * 4.2;
+  if (move !== 0) me.walk += 0.25; else me.walk = 0;
+
+  if ((keys['Space'] || keys['KeyW'] || keys['ArrowUp']) && me.grounded) {
+    me.vy = -10.2;
+    me.grounded = false;
+  }
+  me.vy = Math.min(14, me.vy + GRAV);
+
+  // Коллизия по X
+  me.x += me.vx;
+  if (solidAt(me.x, me.y + 4) || solidAt(me.x + me.w, me.y + 4) || solidAt(me.x, me.y + me.h - 4) || solidAt(me.x + me.w, me.y + me.h - 4)) {
+    me.x -= me.vx;
+  }
+
+  // Коллизия по Y
+  me.y += me.vy;
+  me.grounded = false;
+  if (me.vy > 0) {
+    if (solidAt(me.x + 2, me.y + me.h) || solidAt(me.x + me.w - 2, me.y + me.h)) {
+      me.y = Math.floor((me.y + me.h) / TILE) * TILE - me.h;
+      me.vy = 0;
+      me.grounded = true;
+    }
+  } else if (me.vy < 0) {
+    if (solidAt(me.x + 2, me.y) || solidAt(me.x + me.w - 2, me.y)) {
+      me.y = (Math.floor(me.y / TILE) + 1) * TILE;
+      me.vy = 0;
+    }
+  }
+
+  // Копание ЛКМ
+  if (mouse.down && mouse.btn === 0) {
+    me.swing = (me.swing + 0.3) % 1;
+    const cam = getCam();
+    const gx = Math.floor((mouse.x + cam.x) / TILE);
+    const gy = Math.floor((mouse.y + cam.y) / TILE);
+    if (gx >= 0 && gx < W && gy >= 0 && gy < H && world[gy][gx] !== 0) {
+      const dist = Math.hypot((gx + 0.5) * TILE - (me.x + me.w / 2), (gy + 0.5) * TILE - (me.y + me.h / 2));
+      if (dist < TILE * 5.5) {
+        if (mining.x !== gx || mining.y !== gy) { mining = { x: gx, y: gy, p: 0 }; }
+        const held = me.inv[me.slot] && me.inv[me.slot].cnt > 0 ? ITEMS[me.inv[me.slot].id] : null;
+        const speed = held && held.speed ? held.speed : 1;
+        const blockId = world[gy][gx];
+        const block = ITEMS[blockId];
+        mining.p += speed;
+        if (mining.p >= (block ? block.hard : 20)) {
+          if (block && block.tnt) explodeTNT(gx, gy);
+          else {
+            addItem(blockId, 1);
+            setBlock(gx, gy, 0, true);
+          }
+          for (let i = 0; i < 6; i++) {
+            particles.push({
+              x: gx * TILE + 16,
+              y: gy * TILE + 16,
+              vx: (Math.random() - 0.5) * 4,
+              vy: -Math.random() * 4,
+              c: block ? block.color : '#fff',
+              life: 20
+            });
+          }
+          mining = { x: -1, y: -1, p: 0 };
+        }
+      }
+    }
+  } else {
+    me.swing = 0;
+  }
+
+  // Частицы
+  particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.2; p.life--; });
+  particles = particles.filter(p => p.life > 0);
+
+  syncNetwork();
 }
+
+// ==================== ОТРИСОВКА ====================
+function drawChar(p, isMob) {
+  ctx.save();
+  // Тело
+  ctx.fillStyle = p.color || '#2196F3';
+  ctx.fillRect(p.x + 3, p.y + 16, p.w - 6, 18);
+  // Голова
+  ctx.fillStyle = '#FFCCBC';
+  ctx.fillRect(p.x + 3, p.y + 2, p.w - 6, 14);
+  // Глаз
+  ctx.fillStyle = '#111';
+  ctx.fillRect(p.dir === 1 ? p.x + 13 : p.x + 5, p.y + 7, 3, 3);
+  // Ноги
+  const legOff = Math.sin(p.walk || 0) * 4;
+  ctx.fillStyle = '#37474F';
+  ctx.fillRect(p.x + 4, p.y + 34, 6, 12 + legOff);
+  ctx.fillRect(p.x + 12, p.y + 34, 6, 12 - legOff);
+  // Ник над головой
+  if (!isMob && p.nick) {
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    const tw = ctx.measureText(p.nick).width + 8;
+    ctx.fillRect(p.x + p.w / 2 - tw / 2, p.y - 18, tw, 14);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(p.nick, p.x + p.w / 2, p.y - 7);
+  }
+  ctx.restore();
 }
-function showHint() { alert("Подсказка:\n" + rawCourses.at(curLang).items.at(curNode).at(2)); }
-function resetProgress() {
-if (confirm("Сбросить прохождение карты?")) {
-progress = {};
-localStorage.removeItem("mapProgV2");
-curNode = 0;
-drawMapPicture();
-loadTask();
+
+function draw() {
+  const isDay = worldTime >= 360 && worldTime <= 1080;
+  ctx.fillStyle = isDay ? '#64B5F6' : '#0D1B2A';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const cam = getCam();
+  ctx.save();
+  ctx.translate(-cam.x, -cam.y);
+
+  const startX = Math.max(0, Math.floor(cam.x / TILE));
+  const endX = Math.min(W, Math.ceil((cam.x + canvas.width) / TILE) + 1);
+  const startY = Math.max(0, Math.floor(cam.y / TILE));
+  const endY = Math.min(H, Math.ceil((cam.y + canvas.height) / TILE) + 1);
+
+  for (let y = startY; y < endY; y++) {
+    for (let x = startX; x < endX; x++) {
+      const id = world[y][x];
+      if (!id) continue;
+      const it = ITEMS[id];
+      if (!it) continue;
+      const bx = x * TILE, by = y * TILE;
+      ctx.globalAlpha = it.alpha || 1;
+      ctx.fillStyle = it.color;
+      ctx.fillRect(bx, by, TILE, TILE);
+      if (it.top) { ctx.fillStyle = it.top; ctx.fillRect(bx, by, TILE, 6); }
+      if (it.stripe) { ctx.fillStyle = it.stripe; ctx.fillRect(bx + 6, by, 4, TILE); ctx.fillRect(bx + 20, by, 4, TILE); }
+      if (it.ore) { ctx.fillStyle = it.ore; ctx.fillRect(bx + 7, by + 7, 6, 6); ctx.fillRect(bx + 18, by + 18, 7, 7); }
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.strokeRect(bx, by, TILE, TILE);
+
+      // Трещины при копании
+      if (mining.x === x && mining.y === y && mining.p > 0) {
+        const ratio = Math.min(1, mining.p / (it.hard || 20));
+        ctx.fillStyle = `rgba(0,0,0,${ratio * 0.6})`;
+        ctx.fillRect(bx, by, TILE, TILE);
+      }
+    }
+  }
+
+  mobs.forEach(m => drawChar(m, true));
+  Object.values(remote).forEach(p => drawChar(p, false));
+  drawChar(me, false);
+  particles.forEach(p => { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 4, 4); });
+  ctx.restore();
 }
-}
-function toggleGameBox() {
-const p = document.getElementById("gamePanel");
-p.style.display = p.style.display === "block" ? "none" : "block";
-if (p.style.display === "block") runWebGame();
-}
-function runWebGame() { document.getElementById("gameFrame").srcdoc = document.getElementById("gameCode").value; }
-changeLang();
+
+function loop() { update(); draw(); requestAnimationFrame(loop); }
+loop();
 </script>
 </body>
 </html>
